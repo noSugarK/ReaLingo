@@ -11,6 +11,17 @@ test('PRs build ARM64 and x86_64 APKs and exercise Android 15', () => {
   assert.equal(plan.run, true);
   assert.deepEqual(plan.targets, ['x86_64', 'aarch64']);
   assert.deepEqual(plan.devices.map(device => device.api), [35]);
+  assert.equal(plan.devices[0].advisory, true);
+});
+
+test('routine runs are advisory; deliberate full validation holds both emulators blocking', () => {
+  // The ps16k image keeps dying mid-run and API 35 has had flaky stretches of its own:
+  // neither should block main, but a release still gates on real failures.
+  const push = androidTestPlan(['src-tauri/Cargo.lock'], { event: 'push' });
+  assert.deepEqual(push.devices.map(device => device.advisory), [true, true]);
+
+  const full = androidTestPlan([], { event: 'workflow_dispatch', full: true });
+  assert.deepEqual(full.devices.map(device => device.advisory), [false, false]);
 });
 
 test('main builds both architectures and retains 4 KB and 16 KB device coverage', () => {

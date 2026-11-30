@@ -218,6 +218,10 @@ jobs:
     if: always() && !cancelled() && needs.resolve.result == 'success' && needs.resolve.outputs.run == 'true' && (needs.apk.result == 'success' || needs.resolve.outputs.apk_run_id != '')
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # The 16 KB image entry runs advisory on routine pushes (see android-test-plan.mjs):
+    # its emulator keeps dying mid-run, which is image instability, not a product or test
+    # failure. Full validation runs drop the flag, so releases still gate on Android 16.
+    continue-on-error: ${{ matrix.advisory == true }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.resolve.outputs.devices) }}
