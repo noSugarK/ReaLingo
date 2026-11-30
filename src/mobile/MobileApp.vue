@@ -25,7 +25,7 @@ import { loadCaps } from "../core/platform";
 import { settings, STREAM_SIZE, activeKey, setActiveKey, keyringOk, initSettings, resolvedTheme } from "../core/store";
 import { PRESETS, PROTOCOLS, langName, modelName } from "../core/languages";
 import { locale, t, tf } from "../core/i18n";
-import { checkUpdateAtStartup } from "../core/update";
+import { check, checkUpdateAtStartup } from "../core/update";
 import { isRunning, lines, current, status, errorMsg, warnMsg, fileProgress, saveAs, pollHealth, detectedLang } from "../core/stream";
 import { perms, droid, refreshPerms, askMic, openAppSettings, openNotificationSettings, openBatterySettings, pendingList, setKeepScreenOn, pickAudio } from "./perms";
 import { toast } from "./toasts";
@@ -300,7 +300,12 @@ async function askFromCenter() {
     <div v-show="page === 'home'" class="page">
       <header class="topbar">
         <button class="brand" :aria-label="t('about')" @click="drawer = 'about'">
-          <img class="mark" :src="mark" alt="ReaLingo" />
+          <span class="mark-wrap">
+            <img class="mark" :src="mark" alt="ReaLingo" />
+            <!-- Update badge: the desktop title bar shows a pill; one dot is all the phone
+                 needs, since tapping the mark opens About where the release link lives. -->
+            <span v-if="check.state === 'found'" class="upd-dot" aria-hidden="true" />
+          </span>
           <span class="brand-col">
             <strong>{{ t("appTitle") }}</strong>
             <small>{{ modelLine }}</small>
@@ -659,6 +664,9 @@ async function askFromCenter() {
 .topbar { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 2px; }
 .brand { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; text-align: left; padding: 2px 4px 2px 0; border-radius: 10px; }
 .brand .mark { width: 34px; height: 34px; flex: none; object-fit: contain; }
+.mark-wrap { position: relative; flex: none; display: grid; place-items: center; }
+.upd-dot { position: absolute; top: -1px; right: -3px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--danger); box-shadow: 0 0 0 2px var(--canvas); }
 .boot-error { position: absolute; inset: 0; z-index: 150; padding: 28px; display: flex; flex-direction: column; justify-content: center; gap: 16px; background: var(--canvas); }
 .boot-error small { overflow-wrap: anywhere; color: var(--ink-2); }
 .brand-col { min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
