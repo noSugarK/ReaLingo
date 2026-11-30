@@ -215,6 +215,9 @@ jobs:
 
   launch:
     needs: [resolve, apk]
+    # Pin the name: matrix fields otherwise all join it, and androidReleaseReady matches
+    # these exact strings from the release gate.
+    name: launch (${{ matrix.api }}, ${{ matrix.tag }}, ${{ matrix.page-size }})
     if: always() && !cancelled() && needs.resolve.result == 'success' && needs.resolve.outputs.run == 'true' && (needs.apk.result == 'success' || needs.resolve.outputs.apk_run_id != '')
     runs-on: ubuntu-latest
     timeout-minutes: 20
