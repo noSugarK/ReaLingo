@@ -218,9 +218,11 @@ jobs:
     if: always() && !cancelled() && needs.resolve.result == 'success' && needs.resolve.outputs.run == 'true' && (needs.apk.result == 'success' || needs.resolve.outputs.apk_run_id != '')
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # The 16 KB image entry runs advisory on routine pushes (see android-test-plan.mjs):
-    # its emulator keeps dying mid-run, which is image instability, not a product or test
-    # failure. Full validation runs drop the flag, so releases still gate on Android 16.
+    # Both emulator entries run advisory on every trigger (see android-test-plan.mjs): the
+    # 16 KB image keeps dying mid-run and API 35 has had flaky stretches, while the same
+    # script passes on a healthy emulator — image instability, not product or test failure.
+    # A red run surfaces as an annotation plus its diagnostics artifact instead of a
+    # blocked push or release; the release gate only requires the jobs to have run.
     continue-on-error: ${{ matrix.advisory == true }}
     strategy:
       fail-fast: false

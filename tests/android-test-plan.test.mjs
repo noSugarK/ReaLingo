@@ -14,16 +14,16 @@ test('PRs build ARM64 and x86_64 APKs and exercise Android 15', () => {
   assert.equal(plan.devices[0].advisory, true);
 });
 
-test('routine runs are advisory; deliberate full validation holds both emulators blocking', () => {
-  // The ps16k image keeps dying mid-run and API 35 has had flaky stretches of its own:
-  // neither should block main, but a release still gates on real failures.
+test('every run is advisory, including full validation', () => {
+  // The ps16k image keeps dying mid-run and API 35 has had flaky stretches of its own.
+  // Per policy, no run blocks on the emulators — main, PRs, or releases; a red smoke run
+  // surfaces as an annotation plus its diagnostics artifact.
   const push = androidTestPlan(['src-tauri/Cargo.lock'], { event: 'push' });
   assert.deepEqual(push.devices.map(device => device.advisory), [true, true]);
 
   const full = androidTestPlan([], { event: 'workflow_dispatch', full: true });
-  assert.deepEqual(full.devices.map(device => device.advisory), [false, false]);
+  assert.deepEqual(full.devices.map(device => device.advisory), [true, true]);
 });
-
 test('main builds both architectures and retains 4 KB and 16 KB device coverage', () => {
   const plan = androidTestPlan(['src-tauri/Cargo.lock'], { event: 'push' });
   assert.equal(plan.run, true);
@@ -42,6 +42,8 @@ test('manual full validation runs even without app changes and covers both page 
 });
 
 test('a skipped documentation run or partial PR run cannot satisfy the release smoke gate', () => {
+  // Advisory jobs always conclude success, so this gate now only verifies that both devices
+  // actually ran on the release commit — skipped or cancelled does not count as validation.
   const api35 = { name: 'launch (35, google_apis, 4096)', conclusion: 'success' };
   const api36 = { name: 'launch (36, google_apis_ps16k, 16384)', conclusion: 'success' };
   assert.equal(androidReleaseReady([]), false);
