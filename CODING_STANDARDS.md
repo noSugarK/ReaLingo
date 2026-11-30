@@ -59,7 +59,7 @@ cd src-tauri && cargo test --lib
 - 前端没有测试框架。前端里有分支的纯计算（如 SRT 时间轴）改动后，至少用 node 跑一遍边界情况再提交。
 - 新增交互和缺陷修复补充能检查实际行为的回归测试；涉及 Android Activity、通知、权限或悬浮窗时，
   同步更新设备冒烟用例。Node 契约检查、编译和设备运行分别记录，不能互相替代。
-  CI 分层与发布前设备验证要求见 [Android 测试流程](development/android-testing.md)。
+  CI 分层与本地设备验证用法见 [Android 测试流程](development/android-testing.md)。
 
 ## 界面文案
 
@@ -93,9 +93,12 @@ cd src-tauri && cargo test --lib
   Conventional Commits 可用于整理候选条目，最终需人工筛选、合并并改写，提交列表仅作追溯补充。
   不兼容变更、迁移步骤、安全影响和已知限制必须明确；验证结论只写实际覆盖的平台与场景。
 - 发版顺序：确认上一发布 tag 至目标提交的实际差异 → 更新版本及对应 release notes →
-  核对中英文内容、版本、日期和迁移说明 → 将修改提交并推送 main → 同一提交的 CI 与
-  Android 测试通过 → 在该提交创建并推送匹配版本的 tag → 核对 Release 正文与安装包。
+  核对中英文内容、版本、日期和迁移说明 → 将修改提交并推送 main → 同一提交的 CI 通过 →
+  在该提交创建并推送匹配版本的 tag → 核对 Release 正文与安装包。
   打 tag 前必须提交对应说明文件；GitHub 自动生成的提交列表不能替代发布说明。
+  Android 模拟器测试已在 CI 上移除（镜像在 runner 上反复崩溃，维护成本高于收益，
+  详见 [Android 测试流程](development/android-testing.md) 的本地用法）；
+  发版前在本地或真机自行验证 Android 构建。
 
 ## 提交
 
