@@ -121,11 +121,18 @@ export function useSession(rememberSource = true) {
     else if (!list.some((v) => v.id === settings.voice)) settings.voice = list[0].id;
   }, { immediate: true });
 
+  /** True where the interface never returns audio at all (Baidu's TTS is mp3). */
+  const speakNever = computed(() => PROTOCOLS[settings.protocol].speaks === "none");
+
   // Why speaking cannot happen with the current choices, if it cannot. Linux has no way to
   // leave our own playback out of a monitor source, so system audio would hear itself.
   const speakBlocked = computed(() => {
     // Two-way speaks Chinese and English, both always speakable where two-way exists.
-    if (!twoWay.value && !canSpeak(settings.protocol, settings.targetLang)) return "speakNoLang" as const;
+    if (!twoWay.value && !canSpeak(settings.protocol, settings.targetLang)) {
+      // "Can never speak" and "this target is text-only" look the same to `canSpeak` but
+      // deserve different words: only one of them is worth switching language over.
+      return speakNever.value ? ("speakNoInterface" as const) : ("speakNoLang" as const);
+    }
     if (caps.value.os === "linux" && sourceKind.value === "system") return "speakLinuxSystem" as const;
     return null;
   });
@@ -163,7 +170,7 @@ export function useSession(rememberSource = true) {
     sourceKind, devices, deviceId, filePath, level, fileName, deviceOptions, canStart,
     refreshDevices, pickDefaultDevice, pollLevel,
     langCodes, sourceMode, langOptions, sourceLangOptions, targetLangOptions, hub, canTwoWay, twoWay,
-    voiceList, voiceOptions, speakBlocked, statusKey,
+    voiceList, voiceOptions, speakBlocked, speakNever, statusKey,
     toggle,
   };
 }

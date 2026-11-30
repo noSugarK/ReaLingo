@@ -421,7 +421,7 @@ async function askFromCenter() {
           <div class="m-group">
             <button class="m-row" @click="drawer = 'model'">
               <span class="vendor-tile"><img class="vendor-logo" :class="{ 'logo-mono': VENDOR_LOGO[settings.protocol].mono }" :src="VENDOR_LOGO[settings.protocol].src" alt="" width="20" height="20"></span>
-              <span class="m-tx"><b>{{ modelName(settings.protocol, PRESETS[settings.protocol][0].id) }}</b><small class="mono">{{ settings.model }}</small></span>
+              <span class="m-tx"><b>{{ modelName(settings.protocol, PRESETS[settings.protocol][0].id) }}</b><small v-if="PROTOCOLS[settings.protocol].picksModel" class="mono">{{ settings.model }}</small></span>
               <svg class="m-chev" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 4 4 4-4 4"/></svg>
             </button>
             <label class="m-field">

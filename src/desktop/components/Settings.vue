@@ -153,7 +153,7 @@ const advancedOpen = !!settings.url;
         <input v-model.trim="settings.baiduAppId" type="text" spellcheck="false" />
       </label>
 
-      <div class="field">
+      <div v-if="PROTOCOLS[settings.protocol].picksModel" class="field">
         <span class="label">{{ t("model") }}</span>
         <Picker v-model="modelPick" :options="modelOptions" :disabled="isRunning()" />
         <input

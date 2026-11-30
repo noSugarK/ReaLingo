@@ -135,10 +135,14 @@ export interface ProtocolInfo {
   source: SourceMode;
   /** The languages it translates; absent means the whole table. */
   langs?: ReadonlySet<string>;
-  /** Which target languages it reads aloud: all of them, those the table marks, or these. */
-  speaks: "all" | "table" | ReadonlySet<string>;
+  /** Which target languages it reads aloud: all of them, those the table marks, none at all,
+   *  or these. */
+  speaks: "all" | "table" | "none" | ReadonlySet<string>;
   /** The voices to offer; null when the service chooses the voice itself. */
   voices: VoiceList | null;
+  /** Whether the user may pick the model, or it is only named. Baidu names none: the pair
+   *  in its START frame decides the work, so a model row would only repeat the API name. */
+  picksModel: boolean;
   /** A custom URL is dialled exactly as typed: the model goes in the setup message, not the URL. */
   urlAsIs: boolean;
   /** Can translate both ways between Chinese and English in one session. */
@@ -148,14 +152,14 @@ export interface ProtocolInfo {
 }
 
 export const PROTOCOLS: Record<Protocol, ProtocolInfo> = {
-  qwen35: { vendor: "qwen", source: "either", speaks: "table", voices: "qwen", urlAsIs: false, twoWay: false, hub: [] },
-  qwen38: { vendor: "qwen", source: "detected", speaks: "table", voices: "qwen", urlAsIs: false, twoWay: false, hub: [] },
-  openai: { vendor: "openai", source: "detected", langs: OPENAI_CODES, speaks: "all", voices: null, urlAsIs: false, twoWay: false, hub: [] },
-  gemini: { vendor: "gemini", source: "detected", langs: GEMINI_CODES, speaks: "all", voices: null, urlAsIs: true, twoWay: false, hub: [] },
-  volc: { vendor: "volc", source: "named", langs: VOLC_CODES, speaks: VOLC_SPEAKS, voices: "volc", urlAsIs: true, twoWay: true, hub: ["zh", "en"] },
-  // The source language is mandatory (START carries `from`), and TTS comes back as mp3 we
-  // cannot play, so `speaks` is empty and the read-aloud switch stays greyed out.
-  baidu: { vendor: "baidu", source: "named", langs: BAIDU_CODES, speaks: new Set<string>(), voices: null, urlAsIs: true, twoWay: false, hub: [] },
+  qwen35: { vendor: "qwen", source: "either", speaks: "table", voices: "qwen", picksModel: true, urlAsIs: false, twoWay: false, hub: [] },
+  qwen38: { vendor: "qwen", source: "detected", speaks: "table", voices: "qwen", picksModel: true, urlAsIs: false, twoWay: false, hub: [] },
+  openai: { vendor: "openai", source: "detected", langs: OPENAI_CODES, speaks: "all", voices: null, picksModel: true, urlAsIs: false, twoWay: false, hub: [] },
+  gemini: { vendor: "gemini", source: "detected", langs: GEMINI_CODES, speaks: "all", voices: null, picksModel: true, urlAsIs: true, twoWay: false, hub: [] },
+  volc: { vendor: "volc", source: "named", langs: VOLC_CODES, speaks: VOLC_SPEAKS, voices: "volc", picksModel: true, urlAsIs: true, twoWay: true, hub: ["zh", "en"] },
+  // Its TTS comes back as mp3, which this app cannot play, so `speaks: "none"` — the
+  // read-aloud switch stays off and says why. No model to pick either.
+  baidu: { vendor: "baidu", source: "named", langs: BAIDU_CODES, speaks: "none", voices: null, picksModel: false, urlAsIs: true, twoWay: false, hub: [] },
 };
 
 export interface Preset {
@@ -192,6 +196,7 @@ export function canSpeak(protocol: Protocol, code: string): boolean {
   const speaks = PROTOCOLS[protocol].speaks;
   if (speaks === "all") return true;
   if (speaks === "table") return BY_CODE.get(code)?.tts ?? false;
+  if (speaks === "none") return false;
   return speaks.has(code);
 }
 

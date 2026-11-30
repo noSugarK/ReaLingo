@@ -44,7 +44,7 @@ reopen the app and grant it again — the ad-hoc signature differs per version, 
 - **Six APIs to choose from**: Alibaba Cloud Model Studio Qwen3.8 (60 languages, default), Qwen3.5
   (60), OpenAI `gpt-realtime-translate` (13 output languages), Google Gemini Live Translate
   (54), Volcengine Doubao Simultaneous Interpretation 2.0 (20; one side of every pair must be
-  Chinese or English) and Baidu Realtime Speech Translation (41, translating both ways; needs an
+  Chinese or English) and Baidu Realtime Speech Translation (40, translating both ways; needs an
   application-level AppID + API key). Model and endpoint are both editable, so any service
   speaking the same API (a proxy, a private deployment) works too; each vendor's API key is
   stored separately
@@ -107,7 +107,7 @@ The `.debug` test package and official package are separate apps; settings/histo
 | OpenAI | `gpt-realtime-translate` | Hears 70+, outputs 13 | Every target language, server's voice | — | `wss://api.openai.com/v1/realtime/translations` | `Authorization: Bearer` |
 | Gemini (Google) | `gemini-3.5-live-translate-preview` | 54 | Every target language, server's voice | — | `wss://generativelanguage.googleapis.com/ws/…BidiGenerateContent` | `key=` URL parameter |
 | Doubao Simultaneous Interpretation (Volcengine) | Doubao SI 2.0 | 20, each pair with Chinese or English; source must be named | 8 target languages, the speaker's cloned voice or 2 presets | ✓ | `wss://openspeech.bytedance.com/api/v4/ast/v2/translate` | `X-Api-Key` + `X-Api-Resource-Id` |
-| Baidu Realtime Speech Translation | none (the START frame names the pair) | 41, both languages must be named | — (TTS comes back as mp3, which this app does not play) | — | `wss://aip.baidubce.com/ws/realtime_speech_trans` | `app_id` + `app_key` in the START frame |
+| Baidu Realtime Speech Translation | none (the START frame names the pair) | 40, both languages must be named | — (TTS comes back as mp3, which this app does not play) | — | `wss://aip.baidubce.com/ws/realtime_speech_trans` | `app_id` + `app_key` in the START frame |
 
 **Prices** (each vendor's official list price, checked 2026-11, promotions excluded; the console has the final word)
 

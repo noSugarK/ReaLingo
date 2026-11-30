@@ -2,7 +2,7 @@
 import { computed, ref, watch } from "vue";
 import Sheet from "./Sheet.vue";
 import { settings, switchProtocol, type Protocol } from "../core/store";
-import { PRESETS, modelName } from "../core/languages";
+import { PRESETS, PROTOCOLS, modelName } from "../core/languages";
 import { t, tf } from "../core/i18n";
 import { toast } from "./toasts";
 import { VENDOR_LOGO } from "../shared/vendorLogos";
@@ -29,6 +29,9 @@ const cards = computed(() =>
   }))
 );
 
+/** Baidu has no model to name, so the sheet is about the interface alone there. */
+const title = computed(() => (PROTOCOLS[settings.protocol].picksModel ? `${t("protocol")} · ${t("model")}` : t("protocol")));
+
 /** The custom ID field seeds with the live model only when it is not a preset — otherwise
  *  the placeholder ("use the preset above") is the honest description of the state. */
 const customDraft = ref(PRESETS[settings.protocol].some((x) => x.id === settings.model) ? "" : settings.model);
@@ -49,7 +52,7 @@ watch(customDraft, (v) => {
 </script>
 
 <template>
-  <Sheet :title="t('protocol') + ' · ' + t('model')" @close="$emit('close')">
+  <Sheet :title="title" @close="$emit('close')">
     <p class="hintx">{{ t('ifaceDrawerHint') }}</p>
 
     <div class="cards">
@@ -59,13 +62,13 @@ watch(customDraft, (v) => {
         </span>
         <span class="tx">
           <b>{{ c.name }} <em class="badge">{{ c.vendor }}</em></b>
-          <small>{{ c.langs }} {{ t("langsUnit") }} · {{ settings.protocol === c.id ? settings.model : c.model }}</small>
+          <small>{{ c.langs }} {{ t("langsUnit") }}<template v-if="PROTOCOLS[c.id].picksModel"> · {{ settings.protocol === c.id ? settings.model : c.model }}</template></small>
         </span>
         <svg v-if="settings.protocol === c.id" class="ck" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>
       </button>
     </div>
 
-    <div class="grp">
+    <div v-if="PROTOCOLS[settings.protocol].picksModel" class="grp">
       <span class="glabel">{{ t('customModelId') }}</span>
       <div class="field"><input v-model="customDraft" type="text" :placeholder="t('modelCustomPh')" spellcheck="false"></div>
       <p class="hintx">{{ t('customModelHint') }}</p>

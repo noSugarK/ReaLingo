@@ -72,7 +72,7 @@ function toggle() {
       </label>
       <ChoiceList class="list" :label="t('voice')" :value="settings.voice" :options="voiceChoices" :disabled="running" :empty="t('voiceNoMatch')" @select="settings.voice = $event" />
     </section>
-    <p v-else class="note">{{ t('voiceServer') }}</p>
+    <p v-else-if="!blocked" class="note">{{ t('voiceServer') }}</p>
   </Sheet>
 </template>
 

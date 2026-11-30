@@ -41,7 +41,7 @@ const desktopSession = useSession(false);
 const {
   sourceKind, deviceId, filePath, level, fileName, deviceOptions, canStart,
   sourceMode, sourceLangOptions, targetLangOptions, canTwoWay, twoWay,
-  voiceList, voiceOptions, speakBlocked, statusKey, pollLevel,
+  voiceList, voiceOptions, speakBlocked, speakNever, statusKey, pollLevel,
 } = desktopSession;
 const streamEl = ref<HTMLElement | null>(null);
 
@@ -407,7 +407,7 @@ watch([lines, current], async () => {
                 @click="settings.speak = !settings.speak"
               />
             </label>
-            <p v-if="settings.speak && speakBlocked" class="hint">{{ t(speakBlocked) }}</p>
+            <p v-if="speakBlocked && (settings.speak || speakNever)" class="hint">{{ t(speakBlocked) }}</p>
             <template v-else-if="settings.speak">
               <!-- OpenAI and Gemini pick their own voice; there is nothing to choose. -->
               <p v-if="!voiceList" class="hint">{{ t("voiceServer") }}</p>

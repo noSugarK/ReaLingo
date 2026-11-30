@@ -41,7 +41,7 @@ macOS 升级后系统声音没反应：到 **系统设置 → 隐私与安全性
 - **六种接口可选**：阿里云百炼 Qwen3.8（60 语种，默认）、Qwen3.5（60 语种）、
   OpenAI `gpt-realtime-translate`（输出 13 种语言）、Google Gemini Live Translate（54 种语言）、
   火山引擎豆包同声传译 2.0（20 种语言，每一对里必须有中文或英文）、
-  百度实时语音翻译（41 种语言互译，需应用级 AppID + API Key）。
+  百度实时语音翻译（40 种语言互译，需应用级 AppID + API Key）。
   模型和接入地址都能自己改，兼容同一接口的服务（代理、私有部署）也能接；各家的 API Key 分开保存
 - **源语言可自动检测**（Qwen3.5 也可以手动指定；豆包、百度必须手动指定）
 - **中英互译**：豆包接口下语言卡片里切到「中英互译」，说中文出英文、说英文出中文，同一场会话里自动切换，
@@ -93,7 +93,7 @@ macOS 升级后系统声音没反应：到 **系统设置 → 隐私与安全性
 | OpenAI | `gpt-realtime-translate` | 听 70+ 种，输出 13 种 | 全部目标语言，服务端定音色 | — | `wss://api.openai.com/v1/realtime/translations` | `Authorization: Bearer` |
 | Gemini（Google） | `gemini-3.5-live-translate-preview` | 54 种 | 全部目标语言，服务端定音色 | — | `wss://generativelanguage.googleapis.com/ws/…BidiGenerateContent` | URL 参数 `key=` |
 | 豆包同声传译（火山引擎） | 豆包同声传译 2.0 | 20 种，每对须含中文或英文；源语言必须指定 | 8 种目标语言，复刻说话人或 2 个预置音色 | ✓ | `wss://openspeech.bytedance.com/api/v4/ast/v2/translate` | `X-Api-Key` + `X-Api-Resource-Id` |
-| 百度实时语音翻译 | 无模型名 | 41 种，两边语言都须指定 | —（TTS 为 mp3，本应用不播放） | — | `wss://aip.baidubce.com/ws/realtime_speech_trans` | START 帧内 `app_id` + `app_key` |
+| 百度实时语音翻译 | 无模型名 | 40 种，两边语言都须指定 | —（TTS 为 mp3，本应用不播放） | — | `wss://aip.baidubce.com/ws/realtime_speech_trans` | START 帧内 `app_id` + `app_key` |
 
 **价格**（2026-11 查询各家官方价目，不含促销；以控制台为准）
 
