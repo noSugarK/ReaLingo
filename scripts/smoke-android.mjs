@@ -433,6 +433,9 @@ export async function smokeAndroid(apk, packageId = 'com.nosugark.realingo.debug
     // (the tap silently does nothing). The same sheet opens from Settings, where the row
     // keeps real bounds.
     await tap(['Settings', '设置']);
+    // This row sits near the top of Display, and the page keeps the scroll position from the
+    // history step above, so it is usually off-screen by now.
+    await scrollTo(['Subtitle overlay', '字幕窗'], undefined, 'up');
     await tap(['Subtitle overlay', '字幕窗']);
     await tap(['Show overlay', '显示字幕窗']);
     await overlay();
