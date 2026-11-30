@@ -192,9 +192,9 @@ const advancedOpen = !!settings.url;
       </label>
     </section>
 
-    <!-- Hotwords are the group's only item, so its name rides on the title line. -->
+    <!-- The field carries its own name, so the group title stays a plain heading. -->
     <section v-if="isQwen" class="group">
-      <h3>{{ t("groupTranslate") }} <span class="sub">{{ t("hotwords") }}</span></h3>
+      <h3>{{ t("groupTranslate") }}</h3>
       <Hotwords />
     </section>
 
@@ -225,8 +225,6 @@ const advancedOpen = !!settings.url;
 summary { cursor: pointer; list-style-position: inside; }
 /* <details> does not hand flex layout to its content, so the body spaces itself. */
 .group-body { display: flex; flex-direction: column; gap: 14px; }
-
-.group > h3 .sub { margin-left: 6px; font-weight: 500; color: var(--ink-3); }
 
 /* Label left, control right, everything else (custom-model input, hint) under the control —
    one row per setting instead of a label line plus a full-width control line. */
