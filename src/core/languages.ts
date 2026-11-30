@@ -88,9 +88,11 @@ export const MODEL_OPENAI = "gpt-realtime-translate";
 export const MODEL_GEMINI = "gemini-3.5-live-translate-preview";
 /** Display only: the Volcengine AST endpoint takes no model name. */
 export const MODEL_VOLC = "doubao-ast-2.0";
+/** Display only: Baidu's endpoint takes no model name either; the START frame names the pair. */
+export const MODEL_BAIDU = "realtime-speech-trans";
 
 /** Who issues the key and runs the endpoint. Protocols of one vendor share both. */
-export type Vendor = "qwen" | "openai" | "gemini" | "volc";
+export type Vendor = "qwen" | "openai" | "gemini" | "volc" | "baidu";
 
 /** Qwen3 covers only these 18 languages. */
 const QWEN3_CODES = new Set(
@@ -107,6 +109,15 @@ const GEMINI_CODES = new Set(LANGUAGES.map((l) => l.code).filter((c) => !GEMINI_
 const VOLC_CODES = new Set("zh en de fr es id ja pt ko tr ms nl ro pl cs ar th vi ru it".split(" "));
 /** The ones it can also speak, cloning the speaker's voice (the presets speak zh/en). */
 const VOLC_SPEAKS = new Set("zh en de fr es id ja pt".split(" "));
+
+/**
+ * Baidu realtime speech translation: its own 45-language list, minus the ones this app's
+ * table does not carry (`km`, `ne`, `si`, `sr`, `hy`). Baidu spells several codes
+ * differently (`jp`, `kor`, `fra`, …); `baiduCode` in src-tauri/src/config.rs maps them.
+ */
+const BAIDU_CODES = new Set(
+  "zh en yue ja ko fr es th ar ru pt de it el nl pl bg da fi cs ro sv hu vi id ca he hi ms nb is fil hr lv bn af sk sw tr uk".split(" ")
+);
 
 /**
  * How the source language is set: always detected by the service, detected or named by the
@@ -142,6 +153,9 @@ export const PROTOCOLS: Record<Protocol, ProtocolInfo> = {
   openai: { vendor: "openai", source: "detected", langs: OPENAI_CODES, speaks: "all", voices: null, urlAsIs: false, twoWay: false, hub: [] },
   gemini: { vendor: "gemini", source: "detected", langs: GEMINI_CODES, speaks: "all", voices: null, urlAsIs: true, twoWay: false, hub: [] },
   volc: { vendor: "volc", source: "named", langs: VOLC_CODES, speaks: VOLC_SPEAKS, voices: "volc", urlAsIs: true, twoWay: true, hub: ["zh", "en"] },
+  // The source language is mandatory (START carries `from`), and TTS comes back as mp3 we
+  // cannot play, so `speaks` is empty and the read-aloud switch stays greyed out.
+  baidu: { vendor: "baidu", source: "named", langs: BAIDU_CODES, speaks: new Set<string>(), voices: null, urlAsIs: true, twoWay: false, hub: [] },
 };
 
 export interface Preset {
@@ -157,6 +171,7 @@ export const PRESETS: Record<Protocol, Preset[]> = {
   openai: [{ id: MODEL_OPENAI, name: "GPT-Realtime-Translate", langs: 13 }],
   gemini: [{ id: MODEL_GEMINI, name: "Gemini 3.5 Live Translate", langs: 54 }],
   volc: [{ id: MODEL_VOLC, name: "豆包同声传译 2.0", langs: 20 }],
+  baidu: [{ id: MODEL_BAIDU, name: "百度实时语音翻译", langs: BAIDU_CODES.size }],
 };
 
 /** Short display name: the preset's own, or the raw id for a custom model. */

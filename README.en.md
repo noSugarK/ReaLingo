@@ -2,7 +2,7 @@
   <img src="brand/banner.png" width="380" alt="ReaLingo" />
 </p>
 
-<p align="center"><b>Realtime speech translation</b> — a desktop and Android simultaneous interpreter for Alibaba Cloud Qwen, OpenAI, Google Gemini and Volcengine Doubao</p>
+<p align="center"><b>Realtime speech translation</b> — a desktop and Android simultaneous interpreter for Alibaba Cloud Qwen, OpenAI, Google Gemini, Volcengine Doubao and Baidu Cloud</p>
 
 <p align="center">
   <a href="https://github.com/noSugarK/ReaLingo/actions/workflows/build.yml"><img alt="build" src="https://img.shields.io/github/actions/workflow/status/noSugarK/ReaLingo/build.yml?style=flat-square&label=build" /></a>
@@ -41,12 +41,15 @@ reopen the app and grant it again — the ad-hoc signature differs per version, 
 
 - **Three audio sources**: microphone / system audio / a local audio file
   (Windows, macOS 14.4+, Ubuntu and Android 10+ can capture system audio directly)
-- **Five APIs to choose from**: Alibaba Cloud Model Studio Qwen3.8 (60 languages, default), Qwen3.5
+- **Six APIs to choose from**: Alibaba Cloud Model Studio Qwen3.8 (60 languages, default), Qwen3.5
   (60), OpenAI `gpt-realtime-translate` (13 output languages), Google Gemini Live Translate
-  (54) and Volcengine Doubao Simultaneous Interpretation 2.0 (20; one side of every pair must be
-  Chinese or English). Model and endpoint are both editable, so any service speaking the same API (a
-  proxy, a private deployment) works too; each vendor's API key is stored separately
-- **Automatic source-language detection** (Qwen3.5 also lets you pick the source; Doubao requires it)
+  (54), Volcengine Doubao Simultaneous Interpretation 2.0 (20; one side of every pair must be
+  Chinese or English) and Baidu Realtime Speech Translation (41, translating both ways; needs an
+  application-level AppID + API key). Model and endpoint are both editable, so any service
+  speaking the same API (a proxy, a private deployment) works too; each vendor's API key is
+  stored separately
+- **Automatic source-language detection** (Qwen3.5 also lets you pick the source; Doubao and Baidu
+  require it)
 - **Chinese ⇄ English**: with Doubao, switch the language card to two-way — speak Chinese and get
   English, speak English and get Chinese, in the same session; a dot marks the side being spoken
 - **Read the translation aloud**: switch it on in the language card; the model synthesizes the speech itself,
@@ -104,6 +107,7 @@ The `.debug` test package and official package are separate apps; settings/histo
 | OpenAI | `gpt-realtime-translate` | Hears 70+, outputs 13 | Every target language, server's voice | — | `wss://api.openai.com/v1/realtime/translations` | `Authorization: Bearer` |
 | Gemini (Google) | `gemini-3.5-live-translate-preview` | 54 | Every target language, server's voice | — | `wss://generativelanguage.googleapis.com/ws/…BidiGenerateContent` | `key=` URL parameter |
 | Doubao Simultaneous Interpretation (Volcengine) | Doubao SI 2.0 | 20, each pair with Chinese or English; source must be named | 8 target languages, the speaker's cloned voice or 2 presets | ✓ | `wss://openspeech.bytedance.com/api/v4/ast/v2/translate` | `X-Api-Key` + `X-Api-Resource-Id` |
+| Baidu Realtime Speech Translation | none (the START frame names the pair) | 41, both languages must be named | — (TTS comes back as mp3, which this app does not play) | — | `wss://aip.baidubce.com/ws/realtime_speech_trans` | `app_id` + `app_key` in the START frame |
 
 **Prices** (each vendor's official list price, checked 2026-11, promotions excluded; the console has the final word)
 
@@ -114,6 +118,7 @@ The `.debug` test package and official package are separate apps; settings/histo
 | OpenAI | $0.034 / minute (by input audio length) | $0.034 | None |
 | Gemini | Per 1M tokens: audio in $3.50, audio out $21.00 (preview pricing) | $0.0053 heard + $0.0315 spoken, ~$0.0368 combined per Google | Free tier, limits as shown in [AI Studio](https://aistudio.google.com/rate-limit) |
 | Doubao SI | Per 1M tokens: input ¥80, text out ¥80, audio out ¥300 (pay as you go); prepaid packs work out to ¥40–56 per 1M | ~¥0.03 per minute heard; reading aloud ~¥0.45 per minute more | 1M tokens, granted once the interpretation model is switched on by hand under [Activation](https://console.volcengine.com/speech/new/setting/activate) |
+| Baidu Realtime Speech Translation | ¥10 per hour (pay as you go, successful calls only); prepaid hour packs work out to ¥8.5–9.5 | ~¥0.17 | 2 hours for a verified individual, 10 for a company, claimed in the [console](https://console.bce.baidu.com/ai-engine/machinetranslation/overview/index?type=5) |
 
 Per-minute figures convert the official audio token rates: Qwen counts 7 tokens per second in and
 12.5 out, Doubao 6.25 in and 25 out; Gemini and OpenAI publish per-minute prices themselves. The
@@ -122,7 +127,12 @@ translated text is billed on top by length and is usually far smaller than the a
 Sources: [Model Studio pricing](https://www.alibabacloud.com/help/en/model-studio/model-pricing),
 [OpenAI pricing](https://developers.openai.com/api/docs/pricing),
 [Gemini API pricing](https://aistudio.google.com/docs/pricing),
-[Doubao Speech billing](https://docs.volcengine.com/docs/doubao-voice/billing-instructions?lang=zh)
+[Doubao Speech billing](https://docs.volcengine.com/docs/doubao-voice/billing-instructions?lang=zh),
+[Baidu Realtime Speech Translation billing](https://cloud.baidu.com/doc/MT/s/Tl9pjqsym)
+
+Baidu uses application-level credentials (AppID + API key), not an IAM API key; both come from
+the [machine translation app list](https://console.bce.baidu.com/ai-engine/old/#/ai/machinetranslation/app/list).
+Its read-aloud output is mp3 and this app plays PCM only, so the speak switch stays off there.
 
 </details>
 

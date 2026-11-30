@@ -2,6 +2,7 @@ import qwen from "../assets/vendors/qwen.svg";
 import openai from "../assets/vendors/openai.svg";
 import gemini from "../assets/vendors/gemini.svg";
 import doubao from "../assets/vendors/doubao.svg";
+import baidu from "../assets/vendors/baidu.svg";
 import type { Protocol } from "../core/store";
 
 /**
@@ -18,4 +19,5 @@ export const VENDOR_LOGO: Record<Protocol, { src: string; mono: boolean }> = {
   openai: { src: openai, mono: true },
   gemini: { src: gemini, mono: false },
   volc: { src: doubao, mono: false },
+  baidu: { src: baidu, mono: false },
 };

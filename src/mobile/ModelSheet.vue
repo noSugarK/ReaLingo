@@ -19,6 +19,7 @@ const cards = computed(() =>
     ["openai", t("protocolOpenai"), "OpenAI"],
     ["gemini", t("protocolGemini"), "Google"],
     ["volc", t("protocolVolc"), t("vendorVolc")],
+    ["baidu", t("protocolBaidu"), t("vendorBaidu")],
   ] as [Protocol, string, string][]).map(([id, name, vendor]) => ({
     id,
     name,

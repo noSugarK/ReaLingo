@@ -45,6 +45,8 @@ const modelPick = computed({
 });
 
 const apiKey = computed({ get: activeKey, set: setActiveKey });
+/** Baidu's app key has no recognisable prefix, so it gets no example to imitate. */
+const keyPlaceholder = computed(() => (vendor.value === "baidu" ? "" : "sk-..."));
 
 /**
  * A model belongs to one protocol and a URL to one vendor (the two Qwens share an endpoint),
@@ -70,6 +72,7 @@ const protocolOptions = computed(() =>
     { value: "openai", label: t("protocolOpenai") },
     { value: "gemini", label: t("protocolGemini"), note: "Google" },
     { value: "volc", label: t("protocolVolc"), note: t("vendorVolc") },
+    { value: "baidu", label: t("protocolBaidu"), note: t("vendorBaidu") },
   ].map((o) => ({ ...o, icon: VENDOR_LOGO[o.value as Protocol].src, iconMono: VENDOR_LOGO[o.value as Protocol].mono }))
 );
 const protocolPick = computed({
@@ -86,12 +89,15 @@ const keyConsole = computed(
       openai: "https://platform.openai.com/api-keys",
       gemini: "https://aistudio.google.com/apikey",
       volc: "https://console.volcengine.com/speech/new/setting/apikeys",
+      // Baidu's old-console application list is where the AppID / API Key pair lives.
+      baidu: "https://console.bce.baidu.com/ai-engine/old/#/ai/machinetranslation/app/list",
     })[vendor.value]
 );
-const KEY_LABEL = { qwen: "apiKeyGet", openai: "apiKeyGetOpenai", gemini: "apiKeyGetGemini", volc: "apiKeyGetVolc" } as const;
+const KEY_LABEL = { qwen: "apiKeyGet", openai: "apiKeyGetOpenai", gemini: "apiKeyGetGemini", volc: "apiKeyGetVolc", baidu: "apiKeyGetBaidu" } as const;
 /** Pages to switch something on by hand: Volcengine's model (and its free quota) before the key
  *  works, Model Studio's free quota (Beijing) before it applies. */
-const ACTIVATE: Partial<Record<Vendor, { url: string; label: "volcActivate" | "qwenFreeQuota" | "geminiFreeQuota" }>> = {
+const ACTIVATE: Partial<Record<Vendor, { url: string; label: "volcActivate" | "baiduActivate" | "qwenFreeQuota" | "geminiFreeQuota" }>> = {
+  baidu: { url: "https://console.bce.baidu.com/ai-engine/machinetranslation/overview/index?type=5", label: "baiduActivate" },
   gemini: { url: "https://aistudio.google.com/rate-limit", label: "geminiFreeQuota" },
   volc: { url: "https://console.volcengine.com/speech/new/setting/activate", label: "volcActivate" },
   qwen: { url: "https://bailian.console.aliyun.com/cn-beijing/costing-balance/free-quota?model=livetranslate", label: "qwenFreeQuota" },
@@ -129,7 +135,7 @@ const advancedOpen = !!settings.url;
 
       <label class="field">
         <span class="label">{{ t("apiKey") }}</span>
-        <input v-model="apiKey" type="password" placeholder="sk-..." spellcheck="false" />
+        <input v-model="apiKey" type="password" :placeholder="keyPlaceholder" spellcheck="false" />
         <small>
           {{ keyringOk ? t("apiKeyHint") : t("apiKeyPlain") }}
           <button class="link" @click.prevent="openUrl(keyConsole)">
@@ -139,6 +145,12 @@ const advancedOpen = !!settings.url;
             {{ t(activate.label) }} ↗
           </button>
         </small>
+      </label>
+
+      <!-- Baidu is the one vendor that needs a second credential: the AppID beside its key. -->
+      <label v-if="vendor === 'baidu'" class="field">
+        <span class="label">{{ t("appId") }}</span>
+        <input v-model.trim="settings.baiduAppId" type="text" spellcheck="false" />
       </label>
 
       <div class="field">

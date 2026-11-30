@@ -142,7 +142,7 @@ async fn connect_and_pump(
     report: impl Fn(Event) + Clone + Send + Sync + 'static,
     raw: impl Fn(&Value),
 ) -> Result<()> {
-    if settings.key().trim().is_empty() { return Err(anyhow!("API key is empty")); }
+    if let Some(reason) = settings.missing_credential() { return Err(anyhow!(reason)); }
     report(Event { kind: "phase", text: "network".into(), ..Default::default() });
     let (ws, _) = tokio::select! {
         _ = stopped(stop) => return Ok(()),
@@ -314,6 +314,8 @@ struct TextStream {
     continuous: Continuous,
     /// Volc.
     volc: VolcSentences,
+    /// Baidu: one open sentence per turn, closed by its `FIN` result.
+    baidu: BaiduSentences,
 }
 
 /// Past this many characters a translation with no sentence end is cut anyway, so a speaker
@@ -324,6 +326,11 @@ impl TextStream {
     fn next(&mut self, v: &Value) -> Vec<Event> {
         if let Some(name) = v.get("type").and_then(Value::as_str).and_then(|t| t.strip_prefix("volc.")) {
             return self.volc.next(name, v);
+        }
+        // Baidu: `{"code":0,"data":{"status":"TRN","result":{…}}}`. No `type` at all, so it
+        // is recognised by the `data.status` wrapper every other protocol lacks.
+        if v.pointer("/data/status").is_some() {
+            return self.baidu.next(v);
         }
         // Gemini: the same two append-only streams as OpenAI, untyped, and one frame may carry
         // either or both alongside the audio.
@@ -435,6 +442,7 @@ impl Continuous {
 /// transcript's, so that is the pairing key: a sentence that never gets translated leaves a
 /// row without one, instead of shifting every later translation onto the wrong row.
 #[derive(Default)]
+/// Volcengine opens a sentence and streams words into it, then closes it: `[source, target]`.
 struct VolcSentences {
     /// The sentence open on each side, `[source, target]`: its id and the words so far. Word
     /// deltas carry no timing of their own, so they go to whichever sentence is open.
@@ -485,6 +493,50 @@ impl VolcSentences {
                 ..Default::default()
             }],
         }
+    }
+}
+
+/// Baidu reports a whole sentence at once rather than as word deltas: every frame carries the
+/// transcript and the translation side by side. `MID` grows both as speech continues; `FIN`
+/// carries the finished pair and closes the turn. There is no item id, so one is made up here.
+#[derive(Default)]
+struct BaiduSentences {
+    turn: u64,
+    open: bool,
+}
+
+impl BaiduSentences {
+    fn next(&mut self, v: &Value) -> Vec<Event> {
+        if v.pointer("/data/status").and_then(Value::as_str) != Some("TRN") {
+            return Vec::new();
+        }
+        let Some(result) = v.pointer("/data/result") else { return Vec::new() };
+        let field = |k: &str| result.get(k).and_then(Value::as_str).unwrap_or_default().to_string();
+        let fin = field("type") == "FIN";
+        // `asr`/`asr_trans` are the running partial; `sentence`/`sentence_trans` the finished pair.
+        let (source, target) = if fin {
+            (field("sentence"), field("sentence_trans"))
+        } else {
+            (field("asr"), field("asr_trans"))
+        };
+        if source.is_empty() && target.is_empty() {
+            return Vec::new();
+        }
+        let id = format!("bd{}", self.turn);
+        let mut out = Vec::new();
+        // Announce the turn first, so a translation is never filed before its row exists.
+        if !self.open {
+            self.open = true;
+            out.push(Event { kind: "link", id: id.clone(), text: id.clone(), ..Default::default() });
+        }
+        for (kind, text) in [("target", target), ("source", source)] {
+            out.push(Event { kind, id: id.clone(), text, done: fin, ..Default::default() });
+        }
+        if fin {
+            self.turn += 1;
+            self.open = false;
+        }
+        out
     }
 }
 
@@ -845,6 +897,57 @@ mod tests {
         assert!(done.done);
         assert!(!stream.partial.contains_key(&("target", "target1".into())));
         assert!(stream.partial.contains_key(&("source", "source1".into())));
+    }
+
+    /// Baidu sends whole-sentence pairs, not word deltas: `MID` grows, `FIN` closes the turn.
+    #[test]
+    fn baidu_turns_grow_on_mid_and_close_on_fin() {
+        let mut stream = TextStream::default();
+        // The STA ack carries no text and must not open a row.
+        assert!(stream.next(&json!({ "code": 0, "data": { "status": "STA" } })).is_empty());
+
+        let mid = json!({
+            "code": 0,
+            "data": { "status": "TRN", "result": {
+                "type": "MID", "asr": "床前明月光", "asr_trans": "Before my bed, the moonlight shines so bright.",
+                "sentence": "", "sentence_trans": ""
+            }}
+        });
+        let events = stream.next(&mid);
+        assert_eq!(events[0].kind, "link");
+        let target = events.iter().find(|e| e.kind == "target").unwrap();
+        let source = events.iter().find(|e| e.kind == "source").unwrap();
+        assert_eq!(source.text, "床前明月光");
+        assert_eq!(target.text, "Before my bed, the moonlight shines so bright.");
+        assert!(!source.done && !target.done);
+        assert_eq!(source.id, target.id, "both halves share one turn id");
+
+        let fin = json!({
+            "code": 0,
+            "data": { "status": "TRN", "result": {
+                "type": "FIN", "asr": "", "asr_trans": "",
+                "sentence": "床前明月光，疑是地上霜。",
+                "sentence_trans": "The bright moon in front of the bed, suspected to be frost on the ground."
+            }}
+        });
+        let events = stream.next(&fin);
+        // FIN uses `sentence`/`sentence_trans`, not the `asr` pair the partial carries.
+        let source = events.iter().find(|e| e.kind == "source").unwrap();
+        assert_eq!(source.text, "床前明月光，疑是地上霜。");
+        assert!(source.done);
+        assert_eq!(source.id, "bd0");
+
+        // The next sentence opens a fresh turn rather than appending to the closed one.
+        let events = stream.next(&mid);
+        let source = events.iter().find(|e| e.kind == "source").unwrap();
+        assert_eq!(source.id, "bd1");
+        assert_eq!(events[0].kind, "link");
+
+        // END and empty results contribute nothing.
+        assert!(stream.next(&json!({ "code": 0, "data": { "status": "END" } })).is_empty());
+        assert!(stream.next(&json!({
+            "code": 0, "data": { "status": "TRN", "result": { "type": "MID", "asr": "", "asr_trans": "" } }
+        })).is_empty());
     }
 
     /// Frames captured from the live endpoint (see `examples/probe.rs`).

@@ -59,13 +59,13 @@ export interface SubtitleStyle {
  * The message format, which follows the protocol rather than the vendor: Qwen3.8 speaks a
  * different schema from Qwen3/3.5. Model and URL are free-form on top of it.
  */
-export type Protocol = "qwen35" | "qwen38" | "openai" | "gemini" | "volc";
+export type Protocol = "qwen35" | "qwen38" | "openai" | "gemini" | "volc" | "baidu";
 
 /** Where each vendor's key lives. A key belongs to the account, not the protocol. */
-const KEY_FIELD = { qwen: "apiKey", openai: "openaiKey", gemini: "geminiKey", volc: "volcKey" } as const;
+const KEY_FIELD = { qwen: "apiKey", openai: "openaiKey", gemini: "geminiKey", volc: "volcKey", baidu: "baiduAppKey" } as const;
 const keyField = (p: Protocol) => KEY_FIELD[PROTOCOLS[p].vendor];
 /** One protocol per credential-store slot, for the loops that visit every key once. */
-const KEY_SLOTS = ["qwen35", "openai", "gemini", "volc"] as const;
+const KEY_SLOTS = ["qwen35", "openai", "gemini", "volc", "baidu"] as const;
 
 export interface Settings {
   protocol: Protocol;
@@ -73,6 +73,9 @@ export interface Settings {
   openaiKey: string;
   geminiKey: string;
   volcKey: string;
+  /** Baidu authenticates with a pair per application, both sent in the START frame. */
+  baiduAppId: string;
+  baiduAppKey: string;
   /** Empty: the protocol's default endpoint. */
   url: string;
   /** What each protocol / vendor was last set to, restored when switching back to it. */
@@ -110,6 +113,8 @@ export const settings = reactive<Settings>({
   openaiKey: "",
   geminiKey: "",
   volcKey: "",
+  baiduAppId: "",
+  baiduAppKey: "",
   url: "",
   savedModels: {},
   savedUrls: {},

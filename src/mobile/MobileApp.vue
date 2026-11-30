@@ -429,6 +429,11 @@ async function askFromCenter() {
               <input v-model.trim="apiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" :disabled="running" />
               <small>{{ keyringOk ? t("apiKeyHint") : t("apiKeyPlain") }}</small>
             </label>
+            <!-- Baidu needs the AppID beside its key; no other vendor has a second credential. -->
+            <label v-if="PROTOCOLS[settings.protocol].vendor === 'baidu'" class="m-field">
+              <b>{{ t("appId") }}</b>
+              <input v-model.trim="settings.baiduAppId" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" :disabled="running" />
+            </label>
             <!-- Rarely touched: closed until asked for, so the key field is not buried. -->
             <details class="m-more">
               <summary class="m-row">

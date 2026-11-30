@@ -23,6 +23,10 @@ pub const OPENAI_ASR_MODEL: &str = "gpt-realtime-whisper";
 pub const MODEL_GEMINI: &str = "gemini-3.5-live-translate-preview";
 /// Display only: the AST endpoint takes no model name.
 pub const MODEL_VOLC: &str = "doubao-ast-2.0";
+/// Display only: Baidu's realtime translation endpoint takes no model name either; the
+/// language pair in the START frame selects the work.
+pub const MODEL_BAIDU: &str = "realtime-speech-trans";
+pub const BAIDU_URL: &str = "wss://aip.baidubce.com/ws/realtime_speech_trans";
 const GEMINI_URL: &str =
     "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
 /// The service's own default; any name from the Model Studio voice list works.
@@ -73,6 +77,9 @@ pub enum Protocol {
     Gemini,
     /// Volcengine Doubao simultaneous interpretation: protobuf frames, see `volc.rs`.
     Volc,
+    /// Baidu realtime speech translation (`realtime_speech_trans`): JSON START/TRN/END
+    /// control frames around raw PCM, with app_id + app_key in the START body.
+    Baidu,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -89,6 +96,12 @@ pub struct Settings {
     pub gemini_key: String,
     #[serde(default)]
     pub volc_key: String,
+    /// Baidu authenticates with a *pair* per application, not a single IAM key: both go into
+    /// the START frame body. Stored apart from `api_key` because it is a different scheme.
+    #[serde(default)]
+    pub baidu_app_id: String,
+    #[serde(default)]
+    pub baidu_app_key: String,
     /// Optional. Empty => the protocol's own endpoint; set => dialled as-is, plus `model=`
     /// unless the URL already carries one (Qwen, OpenAI — Gemini names its model in `setup`).
     #[serde(default)]
@@ -137,6 +150,43 @@ fn en() -> String {
     "en".into()
 }
 
+/// Baidu's control frames carry `"data": {"status": "STA" | "TRN" | "END"}` instead of the
+/// `type` every other protocol uses.
+fn status(v: &serde_json::Value) -> Option<&str> {
+    v.pointer("/data/status").and_then(serde_json::Value::as_str)
+}
+
+/// Baidu spells several languages differently from the ISO codes the rest of the app uses
+/// (`jp`, `kor`, `fra`, …). Everything not listed is passed through unchanged, which covers
+/// the codes both sides happen to agree on (`zh`, `en`, `de`, `ru`, …).
+fn baidu_code(code: &str) -> &str {
+    match code {
+        "ja" => "jp",
+        "ko" => "kor",
+        "fr" => "fra",
+        "es" => "spa",
+        "ar" => "ara",
+        "bg" => "bul",
+        "da" => "dan",
+        "fi" => "fin",
+        "ro" => "rom",
+        "sv" => "swe",
+        "vi" => "vie",
+        "ca" => "cat",
+        "he" => "heb",
+        "ms" => "may",
+        "nb" => "nor",
+        "is" => "ice",
+        "hr" => "hrv",
+        "lv" => "lav",
+        "bn" => "ben",
+        "af" => "afr",
+        "sw" => "swa",
+        "uk" => "ukr",
+        other => other,
+    }
+}
+
 /// Adds `name=value` to a URL's query unless that exact parameter is already there (so
 /// `submodel=` does not count as `model=`), keeping any `#fragment` at the end.
 pub fn with_param(url: &str, name: &str, value: &str) -> String {
@@ -162,7 +212,28 @@ impl Settings {
             Protocol::Openai => &self.openai_key,
             Protocol::Gemini => &self.gemini_key,
             Protocol::Volc => &self.volc_key,
+            Protocol::Baidu => &self.baidu_app_key,
         }
+    }
+
+    /// Baidu's application id; empty for every other protocol.
+    pub fn app_id(&self) -> &str {
+        match self.protocol {
+            Protocol::Baidu => &self.baidu_app_id,
+            _ => "",
+        }
+    }
+
+    /// What is still missing before a session can open, if anything. Baidu is the only
+    /// protocol needing two values, so this keeps that rule out of `realtime.rs`.
+    pub fn missing_credential(&self) -> Option<&'static str> {
+        if self.key().trim().is_empty() {
+            return Some("API key is empty");
+        }
+        if self.protocol == Protocol::Baidu && self.baidu_app_id.trim().is_empty() {
+            return Some("AppID is empty");
+        }
+        None
     }
 
     pub fn key_mut(&mut self) -> &mut String {
@@ -171,6 +242,7 @@ impl Settings {
             Protocol::Openai => &mut self.openai_key,
             Protocol::Gemini => &mut self.gemini_key,
             Protocol::Volc => &mut self.volc_key,
+            Protocol::Baidu => &mut self.baidu_app_key,
         }
     }
 
@@ -181,6 +253,7 @@ impl Settings {
             ("", Protocol::Openai) => MODEL_OPENAI,
             ("", Protocol::Gemini) => MODEL_GEMINI,
             ("", Protocol::Volc) => MODEL_VOLC,
+            ("", Protocol::Baidu) => MODEL_BAIDU,
             (m, _) => m,
         }
     }
@@ -189,7 +262,7 @@ impl Settings {
     pub fn sample_rate(&self) -> u32 {
         match self.protocol {
             Protocol::Openai => 24_000,
-            Protocol::Qwen35 | Protocol::Qwen38 | Protocol::Gemini | Protocol::Volc => 16_000,
+            Protocol::Qwen35 | Protocol::Qwen38 | Protocol::Gemini | Protocol::Volc | Protocol::Baidu => 16_000,
         }
     }
 
@@ -198,6 +271,15 @@ impl Settings {
     pub fn setup_message(&self, session: &str) -> Message {
         match self.protocol {
             Protocol::Volc => Message::Binary(crate::volc::start(self, session).into()),
+            // Both credentials ride in the START body; audio before its `STA` ack is dropped.
+            Protocol::Baidu => json_message(json!({
+                "type": "START",
+                "from": baidu_code(&self.source_lang),
+                "to": baidu_code(&self.target_lang),
+                "sampling_rate": self.sample_rate(),
+                "app_id": self.baidu_app_id.trim(),
+                "app_key": self.baidu_app_key.trim(),
+            })),
             _ => json_message(self.session_update()),
         }
     }
@@ -212,6 +294,8 @@ impl Settings {
                 "realtimeInput": { "audio": { "data": b64(), "mimeType": format!("audio/pcm;rate={}", self.sample_rate()) } }
             })),
             Protocol::Volc => Message::Binary(crate::volc::audio(session, pcm).into()),
+            // Baidu takes the PCM as a bare binary frame — no base64, no wrapper.
+            Protocol::Baidu => Message::Binary(pcm.into()),
         }
     }
 
@@ -222,6 +306,7 @@ impl Settings {
             Protocol::Openai => json_message(json!({ "type": "session.close" })),
             Protocol::Gemini => json_message(json!({ "realtimeInput": { "audioStreamEnd": true } })),
             Protocol::Volc => Message::Binary(crate::volc::finish(session).into()),
+            Protocol::Baidu => json_message(json!({ "type": "FINISH" })),
         }
     }
 
@@ -241,6 +326,9 @@ impl Settings {
                 headers.insert("X-Api-Key", HeaderValue::from_str(key)?);
                 headers.insert("X-Api-Resource-Id", HeaderValue::from_static(crate::volc::RESOURCE_ID));
             }
+            // Baidu's key pair is in the START frame, not the handshake: an Authorization
+            // header here would be one more thing the service has to ignore.
+            Protocol::Baidu => {}
             _ => {
                 headers.insert("Authorization", HeaderValue::from_str(&format!("Bearer {key}"))?);
             }
@@ -253,6 +341,9 @@ impl Settings {
     pub fn decode_binary(&self, bytes: &[u8]) -> Option<serde_json::Value> {
         match self.protocol {
             Protocol::Volc => crate::volc::decode(bytes),
+            // Baidu's binary frames are `0x01` + mp3 TTS payloads, which we never request
+            // (`speak` is off for this protocol): nothing here is JSON, so drop them.
+            Protocol::Baidu => None,
             _ => serde_json::from_slice(bytes).ok(),
         }
     }
@@ -265,6 +356,8 @@ impl Settings {
             Protocol::Openai => ty == Some("session.closed"),
             Protocol::Gemini => false,
             Protocol::Volc => ty == Some("volc.SessionFinished"),
+            // Baidu answers FINISH with `data.status == "END"`; there is no `type` at all.
+            Protocol::Baidu => status(v) == Some("END"),
         }
     }
 
@@ -287,7 +380,7 @@ impl Settings {
 
     /// These services require their session configuration to be acknowledged before audio.
     pub fn waits_for_setup(&self) -> bool {
-        matches!(self.protocol, Protocol::Qwen38 | Protocol::Gemini | Protocol::Volc)
+        matches!(self.protocol, Protocol::Qwen38 | Protocol::Gemini | Protocol::Volc | Protocol::Baidu)
     }
 
     /// The frame that releases audio for a protocol that `waits_for_setup`.
@@ -296,6 +389,8 @@ impl Settings {
             Protocol::Qwen38 => v.get("type").and_then(serde_json::Value::as_str) == Some("session.updated"),
             Protocol::Gemini => v.get("setupComplete").is_some(),
             Protocol::Volc => v.get("type").and_then(serde_json::Value::as_str) == Some("volc.SessionStarted"),
+            // Audio sent before `STA` is silently dropped by the service, so gate on it.
+            Protocol::Baidu => status(v) == Some("STA"),
             _ => true,
         }
     }
@@ -313,6 +408,12 @@ impl Settings {
             (Protocol::Volc, Some("volc.SessionFailed" | "volc.SessionCanceled")) => {
                 let code = v.get("status_code").and_then(serde_json::Value::as_i64).unwrap_or_default();
                 Some(format!("{code}: {}", field("message")))
+            }
+            // Baidu: `code` is a *number*, and a rejection carries no `type`. Code 0 is the
+            // normal case (STA/TRN/END all arrive that way), so only non-zero is an error.
+            (Protocol::Baidu, _) => {
+                let code = v.get("code").and_then(serde_json::Value::as_i64)?;
+                (code != 0).then(|| format!("{code}: {}", field("msg")))
             }
             (Protocol::Volc, _) | (_, Some(_)) => None,
             (_, None) => Some(format!("{}: {}", v.get("code")?.as_str()?, field("message"))),
@@ -334,7 +435,7 @@ impl Settings {
         let custom = self.url.trim();
         if !custom.is_empty() {
             return match self.protocol {
-                Protocol::Gemini | Protocol::Volc => custom.to_string(),
+                Protocol::Gemini | Protocol::Volc | Protocol::Baidu => custom.to_string(),
                 _ => with_param(custom, "model", model),
             };
         }
@@ -343,6 +444,8 @@ impl Settings {
             // Without the key: it goes on at connect time, because Settings displays this.
             Protocol::Gemini => return GEMINI_URL.into(),
             Protocol::Volc => return crate::volc::URL.into(),
+            // No query string at all: the language pair and credentials are in START.
+            Protocol::Baidu => return BAIDU_URL.into(),
             Protocol::Qwen35 | Protocol::Qwen38 => {}
         }
         let ws = self.workspace_id.trim();
@@ -470,6 +573,8 @@ mod tests {
             openai_key: "o".into(),
             gemini_key: "g".into(),
             volc_key: "v".into(),
+            baidu_app_id: "app-1".into(),
+            baidu_app_key: "secret-1".into(),
             url: String::new(),
             workspace_id: workspace_id.into(),
             region,
@@ -614,6 +719,66 @@ mod tests {
         named.model = MODEL_QWEN3_8.into();
         assert!(named.session_update()["session"].get("input_audio_transcription").is_some());
         assert_eq!(renamed.key(), named.key());
+    }
+
+    #[test]
+    fn baidu_frames_its_translation_request_around_a_bare_pcm_uplink() {
+        let mut b = qwen(Region::Beijing, "");
+        b.protocol = Protocol::Baidu;
+        b.model.clear();
+        b.source_lang = "ja".into();
+        b.target_lang = "fr".into();
+
+        assert_eq!(b.model(), MODEL_BAIDU);
+        assert_eq!(b.sample_rate(), 16_000);
+        assert!(b.waits_for_setup());
+        // No query string: the pair and the credentials live in the START body.
+        assert_eq!(b.ws_url(), BAIDU_URL);
+        assert!(b.client_request().unwrap().headers().get("Authorization").is_none());
+
+        let start = text_json(b.setup_message(""));
+        assert_eq!(start["type"], "START");
+        // Baidu spells the two languages its own way.
+        assert_eq!(start["from"], "jp");
+        assert_eq!(start["to"], "fra");
+        assert_eq!(start["sampling_rate"], 16_000);
+        assert_eq!(start["app_id"], "app-1");
+        assert_eq!(start["app_key"], "secret-1");
+
+        // Audio is raw PCM16, not base64 in a JSON envelope.
+        assert_eq!(b.audio_message("", vec![1, 2, 3]), Message::Binary(vec![1, 2, 3].into()));
+        assert_eq!(text_json(b.finish_message(""))["type"], "FINISH");
+
+        assert_eq!(b.key(), "secret-1");
+        assert_eq!(b.app_id(), "app-1");
+
+        // Both halves are required; every other protocol has just the one key.
+        assert_eq!(b.missing_credential(), None);
+        b.baidu_app_id.clear();
+        assert_eq!(b.missing_credential(), Some("AppID is empty"));
+        b.baidu_app_id = "app-1".into();
+        b.baidu_app_key.clear();
+        assert_eq!(b.missing_credential(), Some("API key is empty"));
+    }
+
+    #[test]
+    fn baidu_reads_status_from_data_and_only_calls_nonzero_codes_errors() {
+        let mut b = qwen(Region::Beijing, "");
+        b.protocol = Protocol::Baidu;
+        assert!(b.is_ready(&serde_json::json!({ "code": 0, "data": { "status": "STA" } })));
+        assert!(!b.is_ready(&serde_json::json!({ "code": 0, "data": { "status": "TRN" } })));
+        assert!(b.is_finished(&serde_json::json!({ "code": 0, "data": { "status": "END" } })));
+        assert!(!b.is_finished(&serde_json::json!({ "code": 0, "data": { "status": "TRN" } })));
+
+        // Every normal frame carries `code: 0`; treating that as a rejection would end
+        // every session on its first reply.
+        assert_eq!(b.rejection(&serde_json::json!({ "code": 0, "data": { "status": "STA" } })), None);
+        assert_eq!(
+            b.rejection(&serde_json::json!({ "code": 31003, "msg": "app id and app key do not match" })).as_deref(),
+            Some("31003: app id and app key do not match"),
+        );
+        // Its binary frames are mp3 TTS we never ask for, so nothing is decoded from them.
+        assert!(b.decode_binary(&[0x01, 0xff, 0xfb]).is_none());
     }
 
     #[test]

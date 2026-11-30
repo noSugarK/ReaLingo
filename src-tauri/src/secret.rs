@@ -34,6 +34,7 @@ fn user(protocol: Protocol) -> &'static str {
         Protocol::Openai => "api-key-openai",
         Protocol::Gemini => "api-key-gemini",
         Protocol::Volc => "api-key-volc",
+        Protocol::Baidu => "api-key-baidu",
     }
 }
 

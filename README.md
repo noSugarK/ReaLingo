@@ -2,7 +2,7 @@
   <img src="brand/banner.png" width="380" alt="ReaLingo" />
 </p>
 
-<p align="center"><b>实时语音翻译</b> — 支持阿里云百炼 Qwen、OpenAI、Google Gemini、火山引擎豆包的桌面与 Android 实时同声传译工具</p>
+<p align="center"><b>实时语音翻译</b> — 支持阿里云百炼 Qwen、OpenAI、Google Gemini、火山引擎豆包、百度智能云的桌面与 Android 实时同声传译工具</p>
 
 <p align="center">
   <a href="https://github.com/noSugarK/ReaLingo/actions/workflows/build.yml"><img alt="build" src="https://img.shields.io/github/actions/workflow/status/noSugarK/ReaLingo/build.yml?style=flat-square&label=build" /></a>
@@ -38,11 +38,12 @@ macOS 升级后系统声音没反应：到 **系统设置 → 隐私与安全性
 ## 功能
 
 - **三种音频来源**：麦克风 / 系统声音 / 本地音频文件（Windows、macOS 14.4+、Ubuntu 和 Android 10+ 可直接采系统声音）
-- **五种接口可选**：阿里云百炼 Qwen3.8（60 语种，默认）、Qwen3.5（60 语种）、
+- **六种接口可选**：阿里云百炼 Qwen3.8（60 语种，默认）、Qwen3.5（60 语种）、
   OpenAI `gpt-realtime-translate`（输出 13 种语言）、Google Gemini Live Translate（54 种语言）、
-  火山引擎豆包同声传译 2.0（20 种语言，每一对里必须有中文或英文）。
+  火山引擎豆包同声传译 2.0（20 种语言，每一对里必须有中文或英文）、
+  百度实时语音翻译（41 种语言互译，需应用级 AppID + API Key）。
   模型和接入地址都能自己改，兼容同一接口的服务（代理、私有部署）也能接；各家的 API Key 分开保存
-- **源语言可自动检测**（Qwen3.5 也可以手动指定；豆包必须手动指定）
+- **源语言可自动检测**（Qwen3.5 也可以手动指定；豆包、百度必须手动指定）
 - **中英互译**：豆包接口下语言卡片里切到「中英互译」，说中文出英文、说英文出中文，同一场会话里自动切换，
   当前说的是哪一边会亮一个点
 - **朗读译文**：语言卡片里打开，由模型直接合成，不另接 TTS。Qwen 有 47 种音色可选，29 种目标语言有语音输出，
@@ -92,6 +93,7 @@ macOS 升级后系统声音没反应：到 **系统设置 → 隐私与安全性
 | OpenAI | `gpt-realtime-translate` | 听 70+ 种，输出 13 种 | 全部目标语言，服务端定音色 | — | `wss://api.openai.com/v1/realtime/translations` | `Authorization: Bearer` |
 | Gemini（Google） | `gemini-3.5-live-translate-preview` | 54 种 | 全部目标语言，服务端定音色 | — | `wss://generativelanguage.googleapis.com/ws/…BidiGenerateContent` | URL 参数 `key=` |
 | 豆包同声传译（火山引擎） | 豆包同声传译 2.0 | 20 种，每对须含中文或英文；源语言必须指定 | 8 种目标语言，复刻说话人或 2 个预置音色 | ✓ | `wss://openspeech.bytedance.com/api/v4/ast/v2/translate` | `X-Api-Key` + `X-Api-Resource-Id` |
+| 百度实时语音翻译 | 无模型名 | 41 种，两边语言都须指定 | —（TTS 为 mp3，本应用不播放） | — | `wss://aip.baidubce.com/ws/realtime_speech_trans` | START 帧内 `app_id` + `app_key` |
 
 **价格**（2026-11 查询各家官方价目，不含促销；以控制台为准）
 
@@ -102,6 +104,7 @@ macOS 升级后系统声音没反应：到 **系统设置 → 隐私与安全性
 | OpenAI | $0.034 / 分钟（按输入音频时长计） | $0.034 | 无 |
 | Gemini | 每百万 token：音频输入 $3.50、音频输出 $21.00（预览价） | 听 $0.0053 + 朗读 $0.0315，官方合计约 $0.0368 | 免费层可用，限额以 [AI Studio](https://aistudio.google.com/rate-limit) 为准 |
 | 豆包同声传译 | 每百万 token：输入 ¥80、文本输出 ¥80、音频输出 ¥300（后付费）；预付费资源包折合 ¥40–56 / 百万 token | 听 1 分钟约 ¥0.03；朗读每分钟另约 ¥0.45 | 100 万 token，在[开通管理](https://console.volcengine.com/speech/new/setting/activate)里手动开通同声传译模型后发放 |
+| 百度实时语音翻译 | 每小时 ¥10（后付费，只计成功调用）；时长包折合 ¥8.5–9.5 / 小时 | ¥0.17 | 实名个人 2 小时、企业 10 小时，在[控制台](https://console.bce.baidu.com/ai-engine/machinetranslation/overview/index?type=5)领取 |
 
 「折合每分钟」按官方给的音频 token 折算：Qwen 输入每秒 7 个、输出每秒 12.5 个；豆包输入每秒 6.25 个、输出每秒 25 个；
 Gemini 和 OpenAI 直接取官方的每分钟价。译文文本按字数另计，通常远小于音频部分。
@@ -109,7 +112,12 @@ Gemini 和 OpenAI 直接取官方的每分钟价。译文文本按字数另计�
 价格来源：[百炼模型价格](https://www.alibabacloud.com/help/en/model-studio/model-pricing)、
 [OpenAI 价格](https://developers.openai.com/api/docs/pricing)、
 [Gemini API 价格](https://aistudio.google.com/docs/pricing)、
-[豆包语音计费说明](https://docs.volcengine.com/docs/doubao-voice/billing-instructions?lang=zh)
+[豆包语音计费说明](https://docs.volcengine.com/docs/doubao-voice/billing-instructions?lang=zh)、
+[百度实时语音翻译计费](https://cloud.baidu.com/doc/MT/s/Tl9pjqsym)
+
+百度用的是应用级凭证（AppID + API Key），不是 IAM API Key；两个值都在
+[机器翻译应用列表](https://console.bce.baidu.com/ai-engine/old/#/ai/machinetranslation/app/list) 里。
+它返回的朗读结果是 mp3，本应用只播 PCM，所以该接口下朗读开关不可用。
 
 </details>
 

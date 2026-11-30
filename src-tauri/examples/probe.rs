@@ -8,7 +8,8 @@
 //!   set OPENAI_API_KEY=sk-...            (instead: probe OpenAI gpt-realtime-translate)
 //!   set GEMINI_API_KEY=AIza...           (instead: probe Gemini Live Translate)
 //!   set VOLC_API_KEY=...                 (instead: probe Volcengine AST; PROBE_SOURCE=zh, PROBE_TWO_WAY=1)
-//!   set PROBE_PROTOCOL=qwen38            (qwen35 | qwen38 | openai | gemini | volc; default follows the key)
+//!   set BAIDU_APP_ID=... BAIDU_APP_KEY=...  (instead: probe Baidu realtime speech translation)
+//!   set PROBE_PROTOCOL=qwen38            (qwen35 | qwen38 | openai | gemini | volc | baidu; default follows the key)
 
 use realingo_lib::config::{Protocol, Settings};
 use realingo_lib::decode;
@@ -29,9 +30,12 @@ async fn main() -> anyhow::Result<()> {
     settings.openai_key = env("OPENAI_API_KEY");
     settings.gemini_key = env("GEMINI_API_KEY");
     settings.volc_key = env("VOLC_API_KEY");
+    settings.baidu_app_id = env("BAIDU_APP_ID");
+    settings.baidu_app_key = env("BAIDU_APP_KEY");
     settings.protocol = match env("PROBE_PROTOCOL") {
         // The same names the app stores, parsed by the same serde derive.
         name if !name.is_empty() => serde_json::from_value(serde_json::json!(name))?,
+        _ if !settings.baidu_app_key.is_empty() => Protocol::Baidu,
         _ if !settings.volc_key.is_empty() => Protocol::Volc,
         _ if !settings.gemini_key.is_empty() => Protocol::Gemini,
         _ if !settings.openai_key.is_empty() => Protocol::Openai,
