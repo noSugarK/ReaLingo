@@ -400,9 +400,16 @@ export async function smokeAndroid(apk, packageId = 'com.nosugark.realingo.debug
     await tap(['Start', '开始翻译']);
     await waitFor(['Android session verified.']);
     await peer.pushSubtitle();
+    // Not the dock: once a session runs, UIAutomator reports the dock row flush against the
+    // WebView's bottom edge with 0–4 px tall bounds, so its centre lands on the gesture area
+    // (the tap silently does nothing). The same sheet opens from Settings, where the row
+    // keeps real bounds.
+    await tap(['Settings', '设置']);
     await tap(['Subtitle overlay', '字幕窗']);
     await tap(['Show overlay', '显示字幕窗']);
     await overlay();
+    back();
+    // Leave Settings so the assertions below run from the same screen as before.
     back();
     const frame = await overlay();
     const screenHeight = Number(adb('shell', 'wm', 'size').match(/\d+x(\d+)/)?.[1]);
