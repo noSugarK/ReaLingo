@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { targetBounds, appCrashLines, overlayFrame, overlayLocked, liveNotification, keyboardVisible, dismissKeyboard, editorFocused, scrollDirection, launcherAnrClose } from '../scripts/smoke-android.mjs';
+import { targetBounds, appCrashLines, overlayFrame, overlayLocked, liveNotification, keyboardVisible, dismissKeyboard, editorFocused, scrollDirection, scrollStart, launcherAnrClose } from '../scripts/smoke-android.mjs';
 import { decode } from '../scripts/png.mjs';
 
 test('output picker taps the clickable accessible label even when the selected value is absent', () => {
@@ -145,4 +145,15 @@ test('crashes from the app are detected across cold starts, independently of UiA
   assert.match(app, /Fatal signal/);
   assert.match(app, /FATAL EXCEPTION: main/);
   assert.doesNotMatch(app, /UiAutomation/);
+});
+
+test("scroll swipes avoid text fields so the IME cannot swallow them", () => {
+  // CI caught a swipe starting inside the Custom URL row: the keyboard typed the swipe path
+  // ("by by by by") into the field and the settings page never scrolled.
+  const field = bounds => `<node text="" class="android.widget.EditText" bounds="${bounds}" />`;
+  assert.equal(scrollStart("", 1080, 1920, "down"), 1498);
+  assert.equal(scrollStart(field("[63,1400][1017,1560]"), 1080, 1920, "down"), 1190);
+  assert.equal(scrollStart(field("[63,600][1017,700]"), 1080, 1920, "up"), 960);
+  // Nothing clear: fall back to the usual row rather than failing here.
+  assert.equal(scrollStart(field("[63,700][1017,1800]"), 1080, 1920, "down"), 1498);
 });

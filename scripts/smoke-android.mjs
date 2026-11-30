@@ -116,6 +116,26 @@ export function scrollDirection(bounds, height, fallback) {
   return null;
 }
 
+/**
+ * Where a scroll swipe may start, in pixels.
+ *
+ * A swipe that begins on a text field is taken by the editor: with the IME up it becomes
+ * gesture typing, so the field fills with the swipe path ("by by by by" on the Custom URL
+ * row, seen in CI) and the page never scrolls. Pick the first of a few candidate rows that
+ * clears every editor in the current dump.
+ */
+export function scrollStart(snapshot, width, height, move) {
+  const editors = [...String(snapshot).matchAll(/<node\b[^>]*class="android\.widget\.EditText"[^>]*>/g)]
+    .map(node => node[0].match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/))
+    .filter(Boolean)
+    .map(match => [Number(match[2]), Number(match[4])]);
+  for (const fraction of move === 'down' ? [.78, .62, .5, .42] : [.35, .5, .62, .7]) {
+    const y = Math.round(height * fraction);
+    if (!editors.some(([top, bottom]) => y >= top - 16 && y <= bottom + 16)) return y;
+  }
+  return Math.round(height * (move === 'down' ? .78 : .35));
+}
+
 export function launcherAnrClose(xml) {
   if (!xml.includes('text="Pixel Launcher isn\'t responding"')) return null;
   const button = [...xml.matchAll(/<node\b[^>]*>/g)].find(([node]) =>
@@ -200,13 +220,21 @@ export async function smokeAndroid(apk, packageId = 'com.nosugark.realingo.debug
     if (keyboardVisible(adb('shell', 'dumpsys', 'window', 'windows'))) await hideKeyboard();
     const size = adb('shell', 'wm', 'size').match(/(\d+)x(\d+)/);
     const width = Number(size?.[1] ?? 1080), height = Number(size?.[2] ?? 1920);
+    const travel = Math.round(height * .43);
     for (let i = 0; i < 8; i++) {
       let snapshot;
       try { snapshot = ui(); } catch { await sleep(500); continue; }
       const bounds = targetBounds(snapshot, labels, className);
       const move = scrollDirection(bounds, height, direction);
       if (!move) return bounds;
-      adb('shell', 'input', 'swipe', Math.round(width / 2), Math.round(height * (move === 'down' ? .78 : .35)), Math.round(width / 2), Math.round(height * (move === 'down' ? .35 : .78)), 350);
+      // The keyboard can come back between iterations (a tap in an editor), and every
+      // swipe after that would type instead of scroll.
+      if (keyboardVisible(adb('shell', 'dumpsys', 'window', 'windows'))) await hideKeyboard();
+      const startY = scrollStart(snapshot, width, height, move);
+      const endY = move === 'down'
+        ? Math.max(Math.round(height * .15), startY - travel)
+        : Math.min(Math.round(height * .85), startY + travel);
+      adb('shell', 'input', 'swipe', Math.round(width / 2), startY, Math.round(width / 2), endY, 350);
       await sleep(400);
     }
     throw new Error(`Could not scroll to ${labels.join(' / ') || `unique ${className}`}`);
