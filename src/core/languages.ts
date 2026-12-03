@@ -85,7 +85,7 @@ export const MODEL_QWEN3_5 = "qwen3.5-livetranslate-flash-realtime";
 export const MODEL_QWEN3_8 = "qwen3.8-livetranslate-flash-realtime";
 export const MODEL_QWEN3 = "qwen3-livetranslate-flash-realtime";
 export const MODEL_OPENAI = "gpt-realtime-translate";
-export const MODEL_GEMINI = "gemini-3.5-live-translate-preview";
+export const MODEL_GEMINI = "gemini-4-live-translate";
 /** Display only: the Volcengine AST endpoint takes no model name. */
 export const MODEL_VOLC = "doubao-ast-2.0";
 /** Display only: Baidu's endpoint takes no model name either; the START frame names the pair. */
@@ -173,7 +173,7 @@ export const PRESETS: Record<Protocol, Preset[]> = {
   qwen35: [{ id: MODEL_QWEN3_5, name: "Qwen3.5", langs: 60 }],
   qwen38: [{ id: MODEL_QWEN3_8, name: "Qwen3.8", langs: 60 }],
   openai: [{ id: MODEL_OPENAI, name: "GPT-Realtime-Translate", langs: 13 }],
-  gemini: [{ id: MODEL_GEMINI, name: "Gemini 3.5 Live Translate", langs: 54 }],
+  gemini: [{ id: MODEL_GEMINI, name: "Gemini 4 Live Translate", langs: 54 }],
   volc: [{ id: MODEL_VOLC, name: "豆包同声传译 2.0", langs: 20 }],
   baidu: [{ id: MODEL_BAIDU, name: "百度实时语音翻译", langs: BAIDU_CODES.size }],
 };

@@ -20,7 +20,7 @@ pub const ASR_MODEL: &str = "qwen3-asr-flash-realtime";
 pub const MODEL_OPENAI: &str = "gpt-realtime-translate";
 /// Without a transcription model the OpenAI session sends no source transcript at all.
 pub const OPENAI_ASR_MODEL: &str = "gpt-realtime-whisper";
-pub const MODEL_GEMINI: &str = "gemini-3.5-live-translate-preview";
+pub const MODEL_GEMINI: &str = "gemini-4-live-translate";
 /// Display only: the AST endpoint takes no model name.
 pub const MODEL_VOLC: &str = "doubao-ast-2.0";
 /// Display only: Baidu's realtime translation endpoint takes no model name either; the
@@ -851,7 +851,7 @@ mod tests {
         // once the payload itself parses): transcription switches on `setup`,
         // translationConfig under generationConfig.
         let setup = &g.session_update()["setup"];
-        assert_eq!(setup["model"], "models/gemini-3.5-live-translate-preview");
+        assert_eq!(setup["model"], "models/gemini-4-live-translate");
         let cfg = &setup["generationConfig"];
         assert_eq!(cfg["responseModalities"], serde_json::json!(["AUDIO"]));
         assert_eq!(cfg["translationConfig"]["targetLanguageCode"], "zh-Hans");
