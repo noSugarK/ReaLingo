@@ -84,6 +84,31 @@ test('old subtitle settings migrate without discarding explicit choices', async 
   assert.equal(store.settings.stream.tgtSize, 16);
 });
 
+test('the retired Gemini 3.5 preset moves to 4, and a custom Gemini model stays', async () => {
+  secure = false;
+  saved = {
+    protocol: 'gemini',
+    model: 'gemini-3.5-live-translate-preview',
+    savedModels: { gemini: 'gemini-3.5-live-translate-preview', qwen38: 'qwen-proxy-x' },
+  };
+  let store = await fresh();
+  await store.initSettings(false);
+  assert.equal(store.settings.model, 'gemini-4-live-translate');
+  assert.equal(store.settings.savedModels.gemini, 'gemini-4-live-translate');
+  assert.equal(store.settings.savedModels.qwen38, 'qwen-proxy-x');
+
+  saved = { protocol: 'gemini', model: 'gemini-proxy-x' };
+  store = await fresh();
+  await store.initSettings(false);
+  assert.equal(store.settings.model, 'gemini-proxy-x');
+
+  // The same string under another protocol is left alone: it belongs to that protocol.
+  saved = { protocol: 'qwen38', model: 'gemini-3.5-live-translate-preview' };
+  store = await fresh();
+  await store.initSettings(false);
+  assert.equal(store.settings.model, 'gemini-3.5-live-translate-preview');
+});
+
 test('phone hotwords, workspace and subtitle controls persist together', async () => {
   secure = false;
   saved = { hotwords: { 人工智能: 'AI' }, workspaceId: 'llm-example', sub: { mobileWidth: 72, locked: true } };

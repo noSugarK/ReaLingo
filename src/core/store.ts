@@ -1,7 +1,10 @@
 import { reactive, ref, watch } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { load, type Store } from "@tauri-apps/plugin-store";
-import { MODEL_QWEN3_8, PRESETS, PROTOCOLS, type Vendor, type VoiceList } from "./languages";
+import { MODEL_GEMINI, MODEL_QWEN3_8, PRESETS, PROTOCOLS, type Vendor, type VoiceList } from "./languages";
+
+/** Gemini's preset before 4: still served by Google, but no longer offered in the picker. */
+const MODEL_GEMINI_3_5 = "gemini-3.5-live-translate-preview";
 
 /** Only the regions that serve the LiveTranslate models — see `config::Region` in Rust. */
 export type Region = "beijing" | "singapore";
@@ -191,6 +194,11 @@ export async function initSettings(persist = true) {
     // Saved before the protocol was a setting: the model was what picked the 3.8 schema. With
     // no model saved either there was no choice to keep, and the new defaults stand as a pair.
     if (!saved.protocol && saved.model) settings.protocol = saved.model === MODEL_QWEN3_8 ? "qwen38" : "qwen35";
+    // Gemini's preset moved on to 4 (a drop-in upgrade on Google's side). A config that still
+    // names the old preset would stay on the older model forever; a custom ID is left alone.
+    const oldGemini = (m?: string) => m === MODEL_GEMINI_3_5;
+    if (oldGemini(settings.savedModels.gemini)) settings.savedModels.gemini = MODEL_GEMINI;
+    if (settings.protocol === "gemini" && oldGemini(settings.model)) settings.model = MODEL_GEMINI;
     // The desktop's old UI-language toggle lived in localStorage; a user who ever pressed it
     // keeps that explicit choice rather than falling back to "follow system".
     const legacy = localStorage.getItem("locale");
