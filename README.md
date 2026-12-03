@@ -91,7 +91,7 @@ macOS 升级后系统声音没反应：到 **系统设置 → 隐私与安全性
 | Qwen3.8（百炼） | `qwen3.8-livetranslate-flash-realtime` | 60 种，源语言自动检测 | 29 种目标语言，47 种音色 | — | `wss://dashscope.aliyuncs.com/api-ws/v1/realtime`（北京）<br>`wss://dashscope-intl.aliyuncs.com/api-ws/v1/realtime`（新加坡） | `Authorization: Bearer` |
 | Qwen3.5（百炼） | `qwen3.5-livetranslate-flash-realtime` | 60 种，源语言可指定 | 同上 | — | 同上 | 同上 |
 | OpenAI | `gpt-realtime-translate` | 听 70+ 种，输出 13 种 | 全部目标语言，服务端定音色 | — | `wss://api.openai.com/v1/realtime/translations` | `Authorization: Bearer` |
-| Gemini（Google） | `gemini-3.5-live-translate-preview` | 54 种 | 全部目标语言，服务端定音色 | — | `wss://generativelanguage.googleapis.com/ws/…BidiGenerateContent` | URL 参数 `key=` |
+| Gemini（Google） | `gemini-4-live-translate` | 54 种 | 全部目标语言，服务端定音色 | — | `wss://generativelanguage.googleapis.com/ws/…BidiGenerateContent` | URL 参数 `key=` |
 | 豆包同声传译（火山引擎） | 豆包同声传译 2.0 | 20 种，每对须含中文或英文；源语言必须指定 | 8 种目标语言，复刻说话人或 2 个预置音色 | ✓ | `wss://openspeech.bytedance.com/api/v4/ast/v2/translate` | `X-Api-Key` + `X-Api-Resource-Id` |
 | 百度实时语音翻译 | 无模型名 | 40 种，两边语言都须指定 | —（TTS 为 mp3，本应用不播放） | — | `wss://aip.baidubce.com/ws/realtime_speech_trans` | START 帧内 `app_id` + `app_key` |
 
@@ -102,7 +102,7 @@ macOS 升级后系统声音没反应：到 **系统设置 → 隐私与安全性
 | Qwen3.8 | 每百万 token：音频输入 $7.5、文本输出 $20、音频输出 $30（新加坡）；$5.653 / $14.133 / $22.613（北京） | 听 1 分钟约 $0.003（新加坡）；朗读每分钟另约 $0.023 | 北京在[免费额度页](https://bailian.console.aliyun.com/cn-beijing/costing-balance/free-quota?model=livetranslate)手动开通；新加坡开通百炼后自动发放 |
 | Qwen3.5 | 新加坡同 Qwen3.8；北京 $5.501 / $13.752 / $22.003 | 同上 | 已停发新用户额度（2026-10-29 起） |
 | OpenAI | $0.034 / 分钟（按输入音频时长计） | $0.034 | 无 |
-| Gemini | 每百万 token：音频输入 $3.50、音频输出 $21.00（预览价） | 听 $0.0053 + 朗读 $0.0315，官方合计约 $0.0368 | 免费层可用，限额以 [AI Studio](https://aistudio.google.com/rate-limit) 为准 |
+| Gemini | 每百万 token：音频输入 $3.50、音频输出 $21.00 | 听 $0.0053 + 朗读 $0.0315，官方合计约 $0.0368 | 免费层可用，限额以 [AI Studio](https://aistudio.google.com/rate-limit) 为准 |
 | 豆包同声传译 | 每百万 token：输入 ¥80、文本输出 ¥80、音频输出 ¥300（后付费）；预付费资源包折合 ¥40–56 / 百万 token | 听 1 分钟约 ¥0.03；朗读每分钟另约 ¥0.45 | 100 万 token，在[开通管理](https://console.volcengine.com/speech/new/setting/activate)里手动开通同声传译模型后发放 |
 | 百度实时语音翻译 | 每小时 ¥10（后付费，只计成功调用）；时长包折合 ¥8.5–9.5 / 小时 | ¥0.17 | 实名个人 2 小时、企业 10 小时，在[控制台](https://console.bce.baidu.com/ai-engine/machinetranslation/overview/index?type=5)领取 |
 
@@ -129,7 +129,7 @@ Gemini 和 OpenAI 直接取官方的每分钟价。译文文本按字数另计�
 |---|---|
 | 接口 | 决定按哪种消息格式通信：**Qwen3.5**、**Qwen3.8**（阿里云百炼）、**OpenAI**、**Gemini Live Translate**（Google）、**豆包同声传译**（火山引擎）。两个 Qwen 接口共用百炼的 Key。切换时每个接口记住自己的模型、每家记住自己的自定义地址 |
 | API Key | 每家一个；桌面端优先使用系统凭据库，Android 当前使用明文私有配置（见下）。获取：[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)（链接随地域切换）、[OpenAI](https://platform.openai.com/api-keys)、[Google AI Studio](https://aistudio.google.com/apikey)、[豆包语音控制台](https://console.volcengine.com/speech/new/setting/apikeys)，设置页里都有直达链接。豆包的 Key 要先在[开通管理](https://console.volcengine.com/speech/new/setting/activate)里开通「同声传译」才能用 |
-| 翻译模型 | 下拉选预设，或选「自定义…」填任意模型 ID。预设：Qwen3.8（60 语种，默认）、Qwen3.5（60 语种）、`gpt-realtime-translate`（输出 13 种语言）、`gemini-3.5-live-translate-preview`（54 种语言）、豆包同声传译 2.0（20 种语言；接口不收模型名，这一项只用于显示）。语言选择器只列当前模型支持的语言，当前选择不在其中会自动回退 |
+| 翻译模型 | 下拉选预设，或选「自定义…」填任意模型 ID。预设：Qwen3.8（60 语种，默认）、Qwen3.5（60 语种）、`gpt-realtime-translate`（输出 13 种语言）、`gemini-4-live-translate`（54 种语言）、豆包同声传译 2.0（20 种语言；接口不收模型名，这一项只用于显示）。语言选择器只列当前模型支持的语言，当前选择不在其中会自动回退 |
 | 地域 | 仅 Qwen。华北2（北京）/ 新加坡 —— 目前只有这两个地域提供 LiveTranslate 模型 |
 | 业务空间 ID | 仅 Qwen，**选填**。留空走公共域名 `dashscope[-intl].aliyuncs.com`；填写后走业务空间专属域名 `{id}.{地域}.maas.aliyuncs.com`。北京的 ID 形如 `llm-…`，新加坡形如 `ws-…` |
 | 热词 | 仅 Qwen，**选填**。每行一条「源词=译文」，让模型按你的说法翻专有名词（`人工智能=Artificial Intelligence`）。最多 1000 条，随会话下发，翻译进行中改动要重新开始才生效 |
