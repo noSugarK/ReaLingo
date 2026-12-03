@@ -14,7 +14,7 @@
 <style>
 
 /* comparison: feature rows x model columns, first column pinned */
-.cmp table { min-width: 900px; }
+.cmp table { min-width: 1050px; }
 .cmp th, .cmp td { text-align: center; vertical-align: middle; }
 .cmp thead tr:first-child th:first-child, .cmp td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); z-index: 1; font-weight: 600; color: var(--ink-1); min-width: 150px; }
 .cmp thead th { font-size: 15px; color: var(--ink-1); letter-spacing: 0; }
@@ -62,7 +62,7 @@
   <div class="wrap">
     <div class="scroll-x cmp"><table id="cmp"></table></div>
     <p class="note"><span class="zh"><a href="https://university.aliyun.com/">阿里云高校学生优惠 ↗</a></span><span class="en"><a href="https://university.aliyun.com/">Alibaba Cloud university student offer ↗</a></span></p>
-    <p class="note"><span class="zh">价格为 <b id="checked"></b> 查询的官方价目（不含促销），以控制台为准。每分钟价按官方音频 token 单价估算（Qwen 输入每秒 7 个、输出 12.5 个；豆包输入 6.25 个、输出 25 个），OpenAI 和 Gemini 取官方每分钟价；译文文本另计，通常远小于音频部分。免费额度的数量、期限和开通方式常有变动，以各家控制台实际显示为准。</span><span class="en">Official list prices checked <b id="checked-en"></b>, promotions excluded; the console has the final word. Per-minute figures convert the audio token rates (Qwen 7 tokens/s in, 12.5 out; Doubao 6.25 in, 25 out); OpenAI and Gemini publish per-minute prices. Translated text is billed on top and is usually far smaller than the audio. Free quotas change often in amount, duration and how to activate them; what the vendor console shows is what applies.</span></p>
+    <p class="note"><span class="zh">价格为 <b id="checked"></b> 查询的官方价目（不含促销），以控制台为准。每分钟价按官方音频 token 单价估算（Qwen 输入每秒 7 个、输出 12.5 个；豆包输入 6.25 个、输出 25 个），OpenAI 和 Gemini 取官方每分钟价，百度按 ¥10/小时折算；译文文本另计，通常远小于音频部分。免费额度的数量、期限和开通方式常有变动，以各家控制台实际显示为准。</span><span class="en">Official list prices checked <b id="checked-en"></b>, promotions excluded; the console has the final word. Per-minute figures convert the audio token rates (Qwen 7 tokens/s in, 12.5 out; Doubao 6.25 in, 25 out); OpenAI and Gemini publish per-minute prices, and Baidu's hourly rate converts to the same unit. Translated text is billed on top and is usually far smaller than the audio. Free quotas change often in amount, duration and how to activate them; what the vendor console shows is what applies.</span></p>
   </div>
 </section>
 
@@ -72,9 +72,9 @@
     <div class="head">
       <div class="kicker"><span class="zh">语言</span><span class="en">Languages</span></div>
       <h2 class="h2"><span class="zh">每个模型支持哪些语言</span><span class="en">Languages by model</span></h2>
-      <p class="lead"><span class="zh">切换接口，看看各家能译出哪些语言，带喇叭图标的还能朗读。除了豆包要手动指定源语言，其余都能自动检测。</span><span class="en">Switch between the APIs to see what each translates into — the ones with a speaker can be read aloud. All but Doubao detect the source language for you.</span></p>
+      <p class="lead"><span class="zh">切换接口，看看各家能译出哪些语言，带喇叭图标的还能朗读。豆包和百度要手动指定源语言，其余都能自动检测。</span><span class="en">Switch between the APIs to see what each translates into — the ones with a speaker can be read aloud. Doubao and Baidu need the source language named; the rest detect it.</span></p>
     </div>
-    <div class="seg apis" id="apis"><button data-v="qwen" class="on">Qwen3.5 / 3.8</button><button data-v="gemini">Gemini</button><button data-v="openai">OpenAI</button><button data-v="volc">豆包 / Doubao</button></div>
+    <div class="seg apis" id="apis"><button data-v="qwen" class="on">Qwen3.5 / 3.8</button><button data-v="gemini">Gemini</button><button data-v="openai">OpenAI</button><button data-v="volc">豆包 / Doubao</button><button data-v="baidu">百度 / Baidu</button></div>
     <div class="langbar">
       <input id="q" type="search" placeholder="搜索语言 / Search…" autocomplete="off" />
       <span class="count" id="count"></span>
@@ -136,7 +136,12 @@
       langs: 20, speak: 8, source: "named", voices: ["复刻说话人 / 2 种预置", "Cloned speaker / 2 presets"], twoWay: true,
       price: [["约 ¥0.03", "~¥0.03"], ["朗读另约 ¥0.45", "Read aloud ~¥0.45 more"]], free: ["100 万 token（手动开通后）", "1M tokens (after activation)"],
       freeUrl: "https://console.volcengine.com/speech/new/setting/activate",
-      priceUrl: "https://docs.volcengine.com/docs/doubao-voice/billing-instructions?lang=zh", tags: [] }
+      priceUrl: "https://docs.volcengine.com/docs/doubao-voice/billing-instructions?lang=zh", tags: [] },
+    { key: "baidu", vendor: ["百度智能云", "Baidu Cloud"], name: ["百度实时语音翻译", "Baidu Realtime Speech Translation"], id: "realtime-speech-trans",
+      langs: 40, speak: 0, source: "named", voices: ["无", "None"], twoWay: false,
+      price: [["约 ¥0.17", "~¥0.17"], ["按小时计费，只算成功调用", "Hourly rate, successful calls only"]], free: ["实名个人 2 小时 / 企业 10 小时", "2 h personal / 10 h company after verification"],
+      freeUrl: "https://console.bce.baidu.com/ai-engine/machinetranslation/overview/index?type=5",
+      priceUrl: "https://cloud.baidu.com/doc/MT/s/Tl9pjqsym", tags: [] }
   ];
   var nm = function (m) { return typeof m.name === "string" ? m.name : t(m.name[0], m.name[1]); };
   var price = function (m) {

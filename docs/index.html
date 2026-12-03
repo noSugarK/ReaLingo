@@ -4,11 +4,11 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>ReaLingo — 桌面与 Android 实时同传</title>
-<meta name="description" content="桌面与手机实时同声传译，支持阿里云百炼 Qwen、OpenAI、Google Gemini、火山引擎豆包：最多 60 种语言互译，译文浮在任何窗口上，还能朗读。Windows / macOS / Linux 与 Android，开源免费。" />
+<meta name="description" content="桌面与手机实时同声传译，支持阿里云百炼 Qwen、OpenAI、Google Gemini、火山引擎豆包与百度智能云：最多 60 种语言互译，译文浮在任何窗口上，还能朗读。Windows / macOS / Linux 与 Android，开源免费。" />
 <link rel="icon" href="mark.png" />
 <script src="site.js"></script>
 <meta property="og:title" content="ReaLingo — 桌面与 Android 实时同传" />
-<meta property="og:description" content="支持 Qwen、OpenAI、Gemini、豆包的实时同传，字幕浮在任何窗口上，译文还能念给你听。开源免费。" />
+<meta property="og:description" content="支持 Qwen、OpenAI、Gemini、豆包、百度的实时同传，字幕浮在任何窗口上，译文还能念给你听。开源免费。" />
 <meta property="og:image" content="https://nosugark.github.io/ReaLingo/promo-poster.jpg" />
 <meta property="og:type" content="website" />
 <meta property="og:video" content="https://nosugark.github.io/ReaLingo/promo.mp4" />
@@ -42,7 +42,7 @@
   <div class="wrap">
     <img class="logo reveal" src="banner.webp" alt="ReaLingo" width="1075" height="320" />
     <h1 class="reveal" style="--d:.06s"><span class="zh">实时同传，<span class="grad">从桌面到手机</span></span><span class="en">Live interpreting, <span class="grad">on desktop and Android</span></span></h1>
-    <p class="lead reveal" style="--d:.12s"><span class="zh">开会、看视频、上网课时，把麦克风、系统声音或音频文件交给它，译文实时浮在任何窗口上。开源免费，自带阿里云百炼、OpenAI、Google Gemini 或火山引擎豆包的 API Key 即可。</span><span class="en">In a meeting, a video or a lecture: hand it your mic, system audio or a file, and the translation floats live over any window. Free and open source — bring your own Alibaba Cloud Model Studio, OpenAI, Google Gemini or Volcengine Doubao key.</span></p>
+    <p class="lead reveal" style="--d:.12s"><span class="zh">开会、看视频、上网课时，把麦克风、系统声音或音频文件交给它，译文实时浮在任何窗口上。开源免费，自带阿里云百炼、OpenAI、Google Gemini、火山引擎豆包或百度智能云的 API Key 即可。</span><span class="en">In a meeting, a video or a lecture: hand it your mic, system audio or a file, and the translation floats live over any window. Free and open source — bring your own Alibaba Cloud Model Studio, OpenAI, Google Gemini, Volcengine Doubao or Baidu Cloud key.</span></p>
     <div class="cta reveal" style="--d:.18s">
       <a class="btn primary" id="hero-dl" href="download.html">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4.2-4.2M12 14l-4.2-4.2M4.5 17.5v1A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5v-1"/></svg>
@@ -92,7 +92,7 @@
     </div>
     <div class="steps">
       <div class="reveal"><b><span class="zh">下载安装</span><span class="en">Install</span></b><p><span class="zh">Windows、macOS、Linux 各有安装包，Android 提供 APK，下载页可按系统选择。</span><span class="en">Installers for Windows, macOS and Linux, plus an Android APK — choose your system on the download page.</span></p></div>
-      <div class="reveal" style="--d:.08s"><b><span class="zh">填入 API Key</span><span class="en">Add your API key</span></b><p><span class="zh">在设置里选接口，到 <a href="https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key">百炼控制台</a>、<a href="https://platform.openai.com/api-keys">OpenAI</a>、<a href="https://aistudio.google.com/apikey">Google AI Studio</a> 或<a href="https://console.volcengine.com/speech/new/setting/apikeys">豆包语音控制台</a>拿一个 Key 粘贴进去，详细步骤见<a href="#guide">常见问题</a>。桌面端优先使用系统凭据库；Android 当前保存在应用私有配置中。</span><span class="en">Pick an API in Settings and paste a key from the <a href="https://bailian.console.aliyun.com/ap-southeast-1/model/settings/api-key">Model Studio console</a>, <a href="https://platform.openai.com/api-keys">OpenAI</a>, <a href="https://aistudio.google.com/apikey">Google AI Studio</a> or the <a href="https://console.volcengine.com/speech/new/setting/apikeys">Doubao Speech console</a> (step by step in the <a href="#guide">FAQ</a>). Desktop uses the OS credential store when available; Android currently stores it in app-private configuration.</span></p></div>
+      <div class="reveal" style="--d:.08s"><b><span class="zh">填入 API Key</span><span class="en">Add your API key</span></b><p><span class="zh">在设置里选接口，到 <a href="https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key">百炼控制台</a>、<a href="https://platform.openai.com/api-keys">OpenAI</a>、<a href="https://aistudio.google.com/apikey">Google AI Studio</a> 或<a href="https://console.volcengine.com/speech/new/setting/apikeys">豆包语音控制台</a>、<a href="https://console.bce.baidu.com/ai-engine/old/#/ai/machinetranslation/app/list">百度智能云控制台</a>拿一个 Key（百度是 AppID + API Key 两项）粘贴进去，详细步骤见<a href="#guide">常见问题</a>。桌面端优先使用系统凭据库；Android 当前保存在应用私有配置中。</span><span class="en">Pick an API in Settings and paste a key from the <a href="https://bailian.console.aliyun.com/ap-southeast-1/model/settings/api-key">Model Studio console</a>, <a href="https://platform.openai.com/api-keys">OpenAI</a>, <a href="https://aistudio.google.com/apikey">Google AI Studio</a> or the <a href="https://console.volcengine.com/speech/new/setting/apikeys">Doubao Speech console</a>, or the <a href="https://console.bce.baidu.com/ai-engine/old/#/ai/machinetranslation/app/list">Baidu Cloud console</a> — Baidu takes an AppID and an API key — and paste it in (step by step in the <a href="#guide">FAQ</a>). Desktop uses the OS credential store when available; Android currently stores it in app-private configuration.</span></p></div>
       <div class="reveal" style="--d:.16s"><b><span class="zh">选来源，点开始</span><span class="en">Pick a source, press start</span></b><p><span class="zh">麦克风、系统声音或音频文件三选一，选好目标语言，打开字幕窗，点「开始翻译」。</span><span class="en">Microphone, system audio or a file; choose the target language, open the overlay, press Start.</span></p></div>
     </div>
   </div>
@@ -135,9 +135,9 @@
     <div class="head reveal">
       <div class="kicker"><span class="zh">语言</span><span class="en">Languages</span></div>
       <h2 class="h2"><span class="zh">你要的语言，大概率都在</span><span class="en">Your language is probably here</span></h2>
-      <p class="lead"><span class="zh">切换接口，看看各家能译出哪些语言，带喇叭图标的还能朗读。除了豆包要手动指定源语言，其余都能自动检测。</span><span class="en">Switch between the APIs to see what each translates into — the ones with a speaker can be read aloud. All but Doubao detect the source language for you.</span></p>
+      <p class="lead"><span class="zh">切换接口，看看各家能译出哪些语言，带喇叭图标的还能朗读。豆包和百度要手动指定源语言，其余都能自动检测。</span><span class="en">Switch between the APIs to see what each translates into — the ones with a speaker can be read aloud. Doubao and Baidu need the source language named; the rest detect it.</span></p>
     </div>
-    <div class="seg apis reveal" id="apis"><button data-v="qwen" class="on">Qwen3.5 / 3.8</button><button data-v="gemini">Gemini</button><button data-v="openai">OpenAI</button><button data-v="volc">豆包 / Doubao</button></div>
+    <div class="seg apis reveal" id="apis"><button data-v="qwen" class="on">Qwen3.5 / 3.8</button><button data-v="gemini">Gemini</button><button data-v="openai">OpenAI</button><button data-v="volc">豆包 / Doubao</button><button data-v="baidu">百度 / Baidu</button></div>
     <div class="langbar reveal">
       <input id="q" type="search" placeholder="搜索语言 / Search…" autocomplete="off" />
       <span class="count" id="count"></span>
@@ -181,7 +181,7 @@
           <div class="kicker"><span class="zh">朗读译文</span><span class="en">Read aloud</span></div>
           <h3><span class="zh">不想盯着字幕，就听它念</span><span class="en">Rather listen than read? It speaks</span></h3>
           <ul>
-            <li><span class="zh">语言卡片里一个开关，语音由模型直接合成；Qwen 有 47 种音色任选，OpenAI 和 Gemini 由服务端决定音色，豆包可以复刻说话人自己的声音</span><span class="en">One switch in the language card, synthesised by the model itself; Qwen offers 47 voices, OpenAI and Gemini choose their own, Doubao can clone the speaker’s own voice</span></li>
+            <li><span class="zh">语言卡片里一个开关，语音由模型直接合成；Qwen 有 47 种音色任选，OpenAI 和 Gemini 由服务端决定音色，豆包可以复刻说话人自己的声音，百度暂不支持朗读</span><span class="en">One switch in the language card, synthesised by the model itself; Qwen offers 47 voices, OpenAI and Gemini choose their own, Doubao can clone the speaker’s own voice, and Baidu has no read-aloud yet</span></li>
             <li><span class="zh">录系统声音时，Windows 和 macOS 会把 ReaLingo 自己的朗读排除在外，不会录回去再翻一遍</span><span class="en">When capturing system audio, Windows and macOS leave ReaLingo’s own voice out, so it never translates itself</span></li>
             <li><span class="zh">用麦克风时扬声器的声音会被收回去，建议戴耳机；Linux 录系统声音时不朗读</span><span class="en">With a microphone, use headphones; on Linux it stays silent while capturing system audio</span></li>
           </ul>
@@ -279,13 +279,14 @@
             <li><b>OpenAI</b>：在 <a href="https://platform.openai.com/api-keys">OpenAI 平台的 API keys 页</a>新建一个 secret key，完整的 Key 只显示这一次，马上复制。账号里需要有可用余额。</li>
             <li><b>Google Gemini</b>：在 <a href="https://aistudio.google.com/apikey">Google AI Studio 的 API Key 页</a>创建 Key 并复制。有免费层，限额在<a href="https://aistudio.google.com/rate-limit">用量限制页</a>查看，以实际为准。</li>
             <li><b>火山引擎豆包</b>：先到<a href="https://console.volcengine.com/speech/new/setting/activate">开通管理</a>里手动开通「同声传译」（开通后发放 100 万 token 免费额度，以控制台实际为准），再到<a href="https://console.volcengine.com/speech/new/setting/apikeys">豆包语音控制台的 API Key 页</a>创建 Key。没开通的话，Key 填进去也连不上。</li>
+            <li><b>百度智能云</b>：到<a href="https://console.bce.baidu.com/ai-engine/old/#/ai/machinetranslation/app/list">机器翻译应用列表</a>创建一个应用，复制它的 <b>AppID</b> 与 <b>API Key</b>。这两个是旧版应用级密钥，不是 IAM 的 bce-v3 Key，而且必须来自同一个应用。免费额度：实名个人 2 小时、企业 10 小时。</li>
           </ul>
           <h4>2. 把 Key 填进 ReaLingo</h4>
           <p>桌面端点右上角齿轮（或标题栏下的模型名），在「连接」里选接口并粘贴 Key；Android 点模型卡片选接口，在设置中填写 Key。用百炼时再确认地域。桌面端使用可用的系统凭据库；Android 当前将 Key 明文保存在应用私有配置中，Linux 无凭据库时也使用此回退。不要共享包含 Key 的配置文件。</p>
           <h4>3. 开始翻译</h4>
           <ol>
             <li>选音频来源：麦克风、系统声音或音频文件。</li>
-            <li>选目标语言。豆包还要指定源语言，其余接口能自动识别。</li>
+            <li>选目标语言。豆包和百度还要指定源语言，其余接口能自动识别。</li>
             <li>想听译文就打开朗读，想在别的窗口上看字幕就打开字幕窗。</li>
             <li>点「开始翻译」。</li>
           </ol>
@@ -299,21 +300,22 @@
             <li><b>OpenAI</b>: create a new secret key on the <a href="https://platform.openai.com/api-keys">API keys page of the OpenAI platform</a>. The full key is shown only once, so copy it right away. The account needs available credit.</li>
             <li><b>Google Gemini</b>: create a key on the <a href="https://aistudio.google.com/apikey">API key page in Google AI Studio</a> and copy it. There is a free tier; check its limits on the <a href="https://aistudio.google.com/rate-limit">rate limit page</a>, which has the final word.</li>
             <li><b>Volcengine Doubao</b>: first switch on simultaneous interpretation by hand under <a href="https://console.volcengine.com/speech/new/setting/activate">Activation</a> (that grants 1M free tokens; the console has the final word), then create a key on the <a href="https://console.volcengine.com/speech/new/setting/apikeys">API key page of the Doubao Speech console</a>. Without activation the key will not connect.</li>
+            <li><b>Baidu Cloud</b>: create an app in the <a href="https://console.bce.baidu.com/ai-engine/old/#/ai/machinetranslation/app/list">machine translation app list</a> and copy its <b>AppID</b> and <b>API Key</b>. These are the legacy application-level pair, not an IAM bce-v3 key, and both must come from the same app. Free quota: 2 hours for a verified individual, 10 for a company.</li>
           </ul>
           <h4>2. Put the key into ReaLingo</h4>
           <p>On desktop, open the gear (or model name below the title-bar logo) and select the provider under Connection. On Android, select the provider in the model card and enter the key in Settings. For Model Studio, confirm the region too. Desktop uses the OS credential store when available. Android currently keeps keys as plaintext in its app-private configuration; Linux without a credential store uses the same fallback. Do not share configuration files containing keys.</p>
           <h4>3. Start translating</h4>
           <ol>
             <li>Pick the audio source: microphone, system audio or an audio file.</li>
-            <li>Pick the target language. Doubao also needs the source language; the others detect it.</li>
+            <li>Pick the target language. Doubao and Baidu also need the source language; the others detect it.</li>
             <li>Turn on read-aloud to hear the translation, and open the overlay to read subtitles over other windows.</li>
             <li>Press Start.</li>
           </ol>
           <p>Can't connect? Settings → Advanced shows the final endpoint: check that the API, region and key all come from the same vendor and region.</p>
         </div>
       </div></details>
-      <details><summary><span class="zh">要花钱吗？</span><span class="en">Does it cost anything?</span></summary><p><span class="zh">ReaLingo 本身开源免费。翻译由你选的服务（阿里云百炼、OpenAI、Google Gemini 或火山引擎）提供，按你自己账号的用量计费。按官方价目粗算，只听不朗读每分钟大约几分钱人民币，开朗读会贵几倍；各家单价和折算见 <a href="models.html">模型与价格</a>，最终以各家官网为准。</span><span class="en">ReaLingo is free and open source. Translation runs on your own account with the service you pick (Alibaba Cloud Model Studio, OpenAI, Google Gemini or Volcengine) and is billed to it. By the official list prices, listening alone costs a few US cents per minute at most, and reading aloud several times that; <a href="models.html">Models &amp; pricing</a> has each rate — the vendors’ own pages have the final word.</span></p></details>
-      <details><summary><span class="zh">选哪个接口？</span><span class="en">Which API should I pick?</span></summary><p><span class="zh">手上有哪家的 Key 就选哪家。语言最全的是 Qwen3.5 / 3.8（60 种，Qwen 还支持热词和 47 种音色）；Gemini 覆盖 54 种且全部能朗读；OpenAI 能译出 13 种；要中英对话互译就选豆包，一场会话里说中文出英文、说英文出中文。模型和接入地址都能自己改，接代理或兼容服务也行。</span><span class="en">Use whichever key you have. Qwen3.5 / 3.8 cover the most languages (60, plus hotwords and 47 voices); Gemini covers 54, all spoken; OpenAI translates into 13; for a Chinese–English conversation pick Doubao, which translates both ways in one session. Model and endpoint are editable, so a proxy or compatible service works too.</span></p></details>
+      <details><summary><span class="zh">要花钱吗？</span><span class="en">Does it cost anything?</span></summary><p><span class="zh">ReaLingo 本身开源免费。翻译由你选的服务（阿里云百炼、OpenAI、Google Gemini、火山引擎或百度智能云）提供，按你自己账号的用量计费。按官方价目粗算，只听不朗读每分钟大约几分钱人民币，开朗读会贵几倍；各家单价和折算见 <a href="models.html">模型与价格</a>，最终以各家官网为准。</span><span class="en">ReaLingo is free and open source. Translation runs on your own account with the service you pick (Alibaba Cloud Model Studio, OpenAI, Google Gemini, Volcengine or Baidu Cloud) and is billed to it. By the official list prices, listening alone costs a few US cents per minute at most, and reading aloud several times that; <a href="models.html">Models &amp; pricing</a> has each rate — the vendors’ own pages have the final word.</span></p></details>
+      <details><summary><span class="zh">选哪个接口？</span><span class="en">Which API should I pick?</span></summary><p><span class="zh">手上有哪家的 Key 就选哪家。语言最全的是 Qwen3.5 / 3.8（60 种，Qwen 还支持热词和 47 种音色）；Gemini 覆盖 54 种且全部能朗读；OpenAI 能译出 13 种；百度覆盖 40 种，只出字幕、暂不能朗读；要中英对话互译就选豆包，一场会话里说中文出英文、说英文出中文。模型和接入地址都能自己改，接代理或兼容服务也行。</span><span class="en">Use whichever key you have. Qwen3.5 / 3.8 cover the most languages (60, plus hotwords and 47 voices); Gemini covers 54, all spoken; OpenAI translates into 13; Baidu covers 40 with subtitles only; for a Chinese–English conversation pick Doubao, which translates both ways in one session. Model and endpoint are editable, so a proxy or compatible service works too.</span></p></details>
       <details><summary><span class="zh">百炼选北京还是新加坡地域？</span><span class="en">Model Studio: Beijing or Singapore region?</span></summary><p><span class="zh">跟你的百炼账号走：国内站的 Key 选北京，国际站的 Key 选新加坡。目前只有这两个地域提供实时翻译模型。设置页「高级」里会显示最终连接的地址；业务空间 ID 选填，填了走专属域名。</span><span class="en">Match your account: China-site keys use Beijing, international keys use Singapore — the only regions serving the realtime translation models today. Settings → Advanced shows the exact endpoint; a workspace ID is optional and switches to its dedicated domain.</span></p></details>
       <details><summary><span class="zh">macOS 提示「已损坏」或打不开？</span><span class="en">macOS says the app is damaged?</span></summary><p><span class="zh">应用没有经过 Apple 公证。把它拖进「应用程序」后，在终端执行 <code>xattr -dr com.apple.quarantine /Applications/ReaLingo.app</code>，或到「系统设置 → 隐私与安全性」点「仍要打开」。升级后系统声音没反应，就在「屏幕与系统录音」里删掉 ReaLingo 重新授权。</span><span class="en">It is not notarised. After moving it to Applications, run <code>xattr -dr com.apple.quarantine /Applications/ReaLingo.app</code>, or click “Open Anyway” in System Settings → Privacy &amp; Security. If system audio goes quiet after an update, remove ReaLingo under Screen &amp; System Audio Recording and grant it again.</span></p></details>
       <details><summary><span class="zh">朗读会不会被录回去，越翻越乱？</span><span class="en">Will it record its own voice and loop?</span></summary><p><span class="zh">录系统声音时不会：Windows 和 macOS 都会把 ReaLingo 自己的进程排除在采集之外，Linux 上则不朗读。用麦克风时，扬声器的声音会被物理地收进去，请戴耳机。</span><span class="en">Not with system audio: Windows and macOS leave ReaLingo’s own process out of the capture, and Linux does not speak at all. With a microphone the speakers are physically picked up — use headphones.</span></p></details>

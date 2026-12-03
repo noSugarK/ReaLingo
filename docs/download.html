@@ -130,13 +130,14 @@ sudo dnf install ./ReaLingo_*_linux_x86_64.rpm</code></pre></li>
             <li><b>OpenAI</b>：在 <a href="https://platform.openai.com/api-keys">OpenAI 平台的 API keys 页</a>新建一个 secret key，完整的 Key 只显示这一次，马上复制。账号里需要有可用余额。</li>
             <li><b>Google Gemini</b>：在 <a href="https://aistudio.google.com/apikey">Google AI Studio 的 API Key 页</a>创建 Key 并复制。有免费层，限额在<a href="https://aistudio.google.com/rate-limit">用量限制页</a>查看，以实际为准。</li>
             <li><b>火山引擎豆包</b>：先到<a href="https://console.volcengine.com/speech/new/setting/activate">开通管理</a>里手动开通「同声传译」（开通后发放 100 万 token 免费额度，以控制台实际为准），再到<a href="https://console.volcengine.com/speech/new/setting/apikeys">豆包语音控制台的 API Key 页</a>创建 Key。没开通的话，Key 填进去也连不上。</li>
+            <li><b>百度智能云</b>：到<a href="https://console.bce.baidu.com/ai-engine/old/#/ai/machinetranslation/app/list">机器翻译应用列表</a>创建一个应用，复制它的 <b>AppID</b> 与 <b>API Key</b>。这两个是旧版应用级密钥，不是 IAM 的 bce-v3 Key，而且必须来自同一个应用。免费额度：实名个人 2 小时、企业 10 小时。</li>
           </ul>
           <h4>2. 把 Key 填进 ReaLingo</h4>
           <p>桌面端点右上角齿轮（或标题栏下的模型名），在「连接」里选接口并粘贴 Key；Android 点模型卡片选接口，在设置中填写 Key。用百炼时再确认地域。桌面端使用可用的系统凭据库；Android 当前将 Key 明文保存在应用私有配置中，Linux 无凭据库时也使用此回退。不要共享包含 Key 的配置文件。</p>
           <h4>3. 开始翻译</h4>
           <ol>
             <li>选音频来源：麦克风、系统声音或音频文件。</li>
-            <li>选目标语言。豆包还要指定源语言，其余接口能自动识别。</li>
+            <li>选目标语言。豆包和百度还要指定源语言，其余接口能自动识别。</li>
             <li>想听译文就打开朗读，想在别的窗口上看字幕就打开字幕窗。</li>
             <li>点「开始翻译」。</li>
           </ol>
@@ -150,13 +151,14 @@ sudo dnf install ./ReaLingo_*_linux_x86_64.rpm</code></pre></li>
             <li><b>OpenAI</b>: create a new secret key on the <a href="https://platform.openai.com/api-keys">API keys page of the OpenAI platform</a>. The full key is shown only once, so copy it right away. The account needs available credit.</li>
             <li><b>Google Gemini</b>: create a key on the <a href="https://aistudio.google.com/apikey">API key page in Google AI Studio</a> and copy it. There is a free tier; check its limits on the <a href="https://aistudio.google.com/rate-limit">rate limit page</a>, which has the final word.</li>
             <li><b>Volcengine Doubao</b>: first switch on simultaneous interpretation by hand under <a href="https://console.volcengine.com/speech/new/setting/activate">Activation</a> (that grants 1M free tokens; the console has the final word), then create a key on the <a href="https://console.volcengine.com/speech/new/setting/apikeys">API key page of the Doubao Speech console</a>. Without activation the key will not connect.</li>
+            <li><b>Baidu Cloud</b>: create an app in the <a href="https://console.bce.baidu.com/ai-engine/old/#/ai/machinetranslation/app/list">machine translation app list</a> and copy its <b>AppID</b> and <b>API Key</b>. These are the legacy application-level pair, not an IAM bce-v3 key, and both must come from the same app. Free quota: 2 hours for a verified individual, 10 for a company.</li>
           </ul>
           <h4>2. Put the key into ReaLingo</h4>
           <p>On desktop, open the gear (or model name below the title-bar logo) and select the provider under Connection. On Android, select the provider in the model card and enter the key in Settings. For Model Studio, confirm the region too. Desktop uses the OS credential store when available. Android currently keeps keys as plaintext in its app-private configuration; Linux without a credential store uses the same fallback. Do not share configuration files containing keys.</p>
           <h4>3. Start translating</h4>
           <ol>
             <li>Pick the audio source: microphone, system audio or an audio file.</li>
-            <li>Pick the target language. Doubao also needs the source language; the others detect it.</li>
+            <li>Pick the target language. Doubao and Baidu also need the source language; the others detect it.</li>
             <li>Turn on read-aloud to hear the translation, and open the overlay to read subtitles over other windows.</li>
             <li>Press Start.</li>
           </ol>

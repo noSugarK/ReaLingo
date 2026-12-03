@@ -12,7 +12,8 @@
     qwen: { has: function () { return true; } },
     gemini: { has: function (c) { return "yue ast bs ceb ky tg".split(" ").indexOf(c) < 0; }, speaksAll: true },
     openai: { has: inList("es pt fr ja ru zh de ko hi id vi it en"), speaksAll: true },
-    volc: { has: inList("zh en de fr es id ja pt ko tr ms nl ro pl cs ar th vi ru it"), speaks: inList("zh en de fr es id ja pt") }
+    volc: { has: inList("zh en de fr es id ja pt ko tr ms nl ro pl cs ar th vi ru it"), speaks: inList("zh en de fr es id ja pt") },
+    baidu: { has: inList("zh en yue ja ko fr es th ar ru pt de it el nl pl bg da fi cs ro sv hu vi id ca he hi ms nb is fil hr lv bn af sk sw tr uk"), speaks: function () { return false; } }
   };
   var api = APIS.qwen;
   function render() {
