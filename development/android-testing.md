@@ -84,13 +84,14 @@ artifacts, not automated proof of colors or other visual details.
 Smoke verification now happens locally or on real devices before a release. Run the full
 suite against a locally built APK:
 
-The API 35 16 KB preview's older WebView is not used. The page size is asserted on the emulator. The API 26
-default emulator image has no WebView provider; testing older supported devices requires
-an installed, current WebView and remains a separate device check. Both this
-workflow and the ARM64 release workflow check APK ZIP alignment and every native
-library's ELF load-segment alignment. These are regression gates, not evidence that
-a particular vendor device has passed. Remote emulator results are available only
-after the workflow actually runs.
+The API 35 16 KB preview's older WebView is not used. The page size is asserted on the
+emulator. The API 26 default emulator image has no WebView provider; testing older
+supported devices requires an installed, current WebView and remains a separate device
+check. With no CI emulator run, only the ARM64 release workflow inspects the APK: it
+verifies package id and signature, checks 16 KB ZIP alignment with `zipalign`, and asserts
+every native library's ELF load-segment alignment. Those are regression gates, not
+evidence that a particular vendor device has passed; device behaviour is only known once
+the smoke suite has run on real hardware.
 
 ## Audio, floating subtitles and settings
 
