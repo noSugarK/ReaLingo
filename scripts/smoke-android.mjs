@@ -129,11 +129,13 @@ export function scrollStart(snapshot, width, height, move) {
     .map(node => node[0].match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/))
     .filter(Boolean)
     .map(match => [Number(match[2]), Number(match[4])]);
-  for (const fraction of move === 'down' ? [.78, .62, .5, .42] : [.35, .5, .62, .7]) {
+  const offsets = move === 'down' ? [.78, .62, .5, .42] : [.35, .5, .62, .7];
+  for (const fraction of offsets) {
     const y = Math.round(height * fraction);
     if (!editors.some(([top, bottom]) => y >= top - 16 && y <= bottom + 16)) return y;
   }
-  return Math.round(height * (move === 'down' ? .78 : .35));
+  // Every candidate landed on an editor; the first one is still the least bad start.
+  return Math.round(height * offsets[0]);
 }
 
 export function launcherAnrClose(xml) {
