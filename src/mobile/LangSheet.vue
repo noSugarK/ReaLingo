@@ -11,13 +11,13 @@ const props = withDefaults(defineProps<{ side?: "source" | "target" }>(), { side
 defineEmits<{ close: [] }>();
 
 /** One sheet, two tabs: whichever half of the language card was tapped opens its own tab,
- *  so the source side is never a row of chips buried under a 60-entry target list. */
+ *  so the source side is never a row of chips buried under a long target list. */
 const tab = ref(props.side);
 const query = ref("");
 
 const detectedOnly = computed(() => session.sourceMode.value === "detected");
 // Only languages the current API/model supports: the same repaired lists the desktop
-// pickers share. Searched rather than dropdowned because 60 entries do not fit a thumb.
+// pickers share. Searched rather than dropdowned because the full list does not fit a thumb.
 const options = computed(() => (tab.value === "target" ? session.targetLangOptions.value : session.sourceLangOptions.value));
 const selected = computed(() => (tab.value === "target" ? settings.targetLang : settings.sourceLang));
 const filtered = computed(() => filterOptions(options.value, query.value));

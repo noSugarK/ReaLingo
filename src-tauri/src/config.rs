@@ -183,6 +183,12 @@ fn baidu_code(code: &str) -> &str {
         "af" => "afr",
         "sw" => "swa",
         "uk" => "ukr",
+        // Not in the original 40; the table only gained them with Gemini's languages.
+        "km" => "hkm",
+        "ne" => "nep",
+        "si" => "sin",
+        "sr" => "srp",
+        "hy" => "arm",
         other => other,
     }
 }
@@ -759,6 +765,18 @@ mod tests {
         b.baidu_app_id = "app-1".into();
         b.baidu_app_key.clear();
         assert_eq!(b.missing_credential(), Some("API key is empty"));
+    }
+
+    #[test]
+    fn baidu_maps_the_languages_the_table_gained_with_gemini() {
+        // These five were only added to the app's table for Gemini; Baidu spells them its
+        // own way, so the START frame must not send the raw codes.
+        for (baidu, code) in [("hkm", "km"), ("nep", "ne"), ("sin", "si"), ("srp", "sr"), ("arm", "hy")] {
+            assert_eq!(baidu_code(code), baidu);
+        }
+        // Codes Baidu spells the same way still pass through untouched.
+        assert_eq!(baidu_code("zh"), "zh");
+        assert_eq!(baidu_code("uk"), "ukr");
     }
 
     #[test]
