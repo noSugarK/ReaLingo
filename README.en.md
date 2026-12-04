@@ -279,7 +279,6 @@ macOS and Linux bundles cannot be cross-compiled from Windows, so
 
 Releasing goes draft → each of the four platforms uploads → **publish only after all builds and main CI pass for that commit**. A failure leaves the release as a draft. Tags must match `[package] version` in `src-tauri/Cargo.toml`.
 The Android emulator suite has been removed from CI (the 16 KB image kept crashing on runners); verify locally on an emulator or a device before releasing — see [Android testing](development/android-testing.md).
-Releases still require real successful smoke jobs for both page sizes on the exact commit, with a full manual run when needed; see [Android testing](development/android-testing.md).
 
 The version lives in exactly one place: `[package] version` in `src-tauri/Cargo.toml`.
 `tauri.conf.json` omits the `version` field so Tauri falls back to Cargo.toml, and
