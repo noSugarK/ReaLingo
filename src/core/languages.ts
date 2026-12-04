@@ -211,6 +211,19 @@ export function modelName(protocol: Protocol, model: string): string {
   return PRESETS[protocol].find((p) => p.id === model)?.name ?? (model || PRESETS[protocol][0].name);
 }
 
+/**
+ * Preset IDs that have since moved on, per protocol. Google still serves Gemini 3.5, but a
+ * config that keeps naming it would pin that install to the older model forever.
+ */
+const RENAMED_MODELS: Partial<Record<Protocol, Record<string, string>>> = {
+  gemini: { "gemini-3.5-live-translate-preview": MODEL_GEMINI },
+};
+
+/** The model a saved config should use now: a retired preset's successor, otherwise itself. */
+export function currentModel(protocol: Protocol, model: string): string {
+  return RENAMED_MODELS[protocol]?.[model] ?? model;
+}
+
 /** Codes the given model can actually translate into. Qwen3 is a model of the Qwen3.5
  * protocol with a smaller list, so the model has the last word there. It is no longer a
  * preset (Model Studio dropped it), but a config that still names it keeps its 18 languages. */
